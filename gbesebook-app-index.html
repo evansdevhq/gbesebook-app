@@ -1,0 +1,2363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="GbeseBook — the trader's credit book. Record who owes you, track part payments, send WhatsApp reminders. Free for now. No debt forgotten.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="GbeseBook">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2314532d'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='%23fbbf24' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<title>GbeseBook — No Debt Forgotten</title>
+<style>
+:root{
+  --green:#14532d; --green2:#1b6b3a; --green-soft:#e7f4ec;
+  --amber:#f59e0b; --amber-soft:#fef3d8;
+  --ink:#1c2420; --muted:#5c6a62; --line:#e3e8e2;
+  --bg:#f7f8f5; --card:#ffffff;
+  --red:#b91c1c; --red-soft:#fdecec;
+  --wa:#128c4b;
+  --radius:16px;
+  --shadow:0 2px 10px rgba(20,60,35,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:var(--green2)}
+h1,h2,h3{line-height:1.2;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* Header */
+header{background:var(--green);color:#fff;padding:18px 0 20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;flex:0 0 48px;border-radius:13px;background:#0d3d21;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;color:var(--amber);border:2px solid rgba(251,191,36,.55)}
+.brand h1{font-size:26px;letter-spacing:-.02em}
+.brand h1 span{color:var(--amber)}
+.tagline{font-size:13.5px;color:#cde8d6;margin-top:1px}
+.shop-line{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shop-name{font-weight:700;font-size:17px}
+.free-badge{background:var(--amber);color:#3a2703;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+.header-note{margin-top:10px;font-size:13.5px;color:#cde8d6}
+
+/* Views */
+main{padding-top:18px}
+.view{display:none}
+.view.active{display:block}
+.section-title{font-size:19px;margin:22px 0 10px}
+.section-title:first-child{margin-top:4px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+/* Cards & stats */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.hero-total{background:var(--green);color:#fff;border:none;padding:20px}
+.hero-total .label{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a9d8ba}
+.hero-total .amount{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+.hero-total .sub{color:#cde8d6;font-size:14px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.stat .label{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.stat .value{font-size:24px;font-weight:800;margin-top:2px}
+.stat .hint{font-size:13px;color:var(--muted)}
+.stat.danger{background:var(--red-soft);border-color:#f3c2c2}
+.stat.danger .label,.stat.danger .value{color:var(--red)}
+.stat.good .value{color:var(--green2)}
+@media(min-width:640px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+
+.free-banner{margin-top:14px;background:var(--amber-soft);border:1px solid #f2d492;border-radius:var(--radius);padding:14px 16px}
+.free-banner strong{color:#7a5200}
+.daily{margin-top:12px}
+.daily p{margin:0;font-size:15.5px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 18px;border-radius:13px;border:1px solid transparent;font-weight:700;font-size:16px;text-decoration:none;text-align:center}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--green2);color:#fff}
+.btn-amber{background:var(--amber);color:#3a2703}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-outline{background:#fff;border-color:#c9d4cb;color:var(--green)}
+.btn-danger{background:#fff;border-color:#e5a3a3;color:var(--red)}
+.btn-block{width:100%}
+.btn-sm{min-height:44px;padding:9px 14px;font-size:14.5px;border-radius:11px}
+.quick-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:14px}
+.btn .count-pill{background:#fff;color:var(--green);border-radius:999px;min-width:26px;padding:1px 7px;font-size:14px}
+
+/* Debtor cards */
+.debtor{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 16px;margin-bottom:12px;text-align:left;width:100%;display:block;color:inherit}
+.debtor-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.debtor-name{font-weight:800;font-size:17.5px}
+.debtor-item{color:var(--muted);font-size:14px;margin-top:1px}
+.balance{text-align:right;flex:0 0 auto}
+.balance .amt{font-weight:800;font-size:19px}
+.balance .of{font-size:12.5px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+.pill-overdue{background:var(--red-soft);color:var(--red)}
+.pill-today{background:var(--amber-soft);color:#8a5c00}
+.pill-part{background:#e8effc;color:#1d4e9e}
+.pill-owing{background:var(--green-soft);color:var(--green)}
+.pill-paid{background:#e9ece9;color:#4b5a50}
+.pill-sample{background:#3a2703;color:var(--amber)}
+.debtor-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:13.5px;color:var(--muted)}
+.debtor-meta .over{color:var(--red);font-weight:700}
+.progress{height:8px;background:#edf0ec;border-radius:99px;margin-top:11px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green2);border-radius:99px}
+.empty{text-align:center;padding:34px 20px}
+.empty .big{font-size:20px;font-weight:800;margin-bottom:6px}
+.sample-note{background:#fff8e6;border:1px dashed #d9a93b;border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+
+/* Search / filters */
+.search-box{position:relative}
+.search-box input{width:100%;min-height:52px;border:1.5px solid #c9d4cb;border-radius:13px;padding:12px 14px 12px 44px;font-size:16px;background:#fff}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.chip{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid #c9d4cb;background:#fff;font-weight:700;font-size:14.5px;color:var(--ink)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.sort-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sort-row label{font-size:14px;color:var(--muted);font-weight:600}
+.sort-row select{flex:1;min-height:48px;border:1.5px solid #c9d4cb;border-radius:12px;padding:10px;background:#fff;font-size:15px}
+
+/* Forms */
+.field{margin-bottom:15px}
+.field label{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+.field .hint{font-weight:400;color:var(--muted);font-size:13px}
+.field input,.field select,.field textarea{width:100%;min-height:54px;border:1.5px solid #c9d4cb;border-radius:13px;padding:12px 14px;font-size:17px;background:#fff;color:var(--ink)}
+.field textarea{min-height:74px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus,.search-box input:focus{outline:3px solid rgba(27,107,58,.25);border-color:var(--green2)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:420px){.two-col{grid-template-columns:1fr 1fr;gap:10px}}
+.form-error{display:none;background:var(--red-soft);color:var(--red);border-radius:11px;padding:11px 14px;font-weight:600;margin-bottom:14px;font-size:14.5px}
+.form-error.show{display:block}
+.quick-due{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.quick-due button{min-height:40px;padding:7px 13px;border-radius:999px;border:1.5px solid #c9d4cb;background:#fff;font-weight:600;font-size:13.5px}
+
+/* Reminder cards */
+.remind-card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--amber);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 16px;margin-bottom:12px}
+.remind-card.over{border-left-color:var(--red)}
+.remind-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.remind-actions .btn{flex:1;min-width:150px}
+.reminded-tag{font-size:13px;color:var(--green2);font-weight:700}
+.queue-bar{display:none;background:var(--green);color:#fff;border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.queue-bar.show{display:block}
+.queue-bar .btn{background:var(--amber);color:#3a2703;margin-top:10px}
+
+/* Automatic reminders */
+.auto-card{background:var(--green-soft);border:1px solid #bfe0cc;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.auto-card h3{font-size:17px;margin-bottom:4px}
+.auto-card .auto-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.auto-card .auto-head p{margin:0;color:var(--muted);font-size:14.5px}
+.switch{position:relative;flex:0 0 56px;width:56px;height:34px;margin-top:2px}
+.switch input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;background:#b9c6bc;border-radius:999px;transition:.2s}
+.switch input:before{content:"";position:absolute;width:28px;height:28px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.2s}
+.switch input:checked{background:var(--green2)}
+.switch input:checked:before{transform:translateX(22px)}
+.switch input:focus-visible{outline:3px solid rgba(27,107,58,.35);outline-offset:2px}
+.switch span{display:none}
+.auto-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+.auto-row label{font-weight:700;font-size:15px}
+.auto-row input[type="time"]{flex:1;min-height:52px;border:1.5px solid #a9cbb4;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:700;background:#fff;color:var(--ink)}
+.voice-row{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-top:14px;padding-top:14px;border-top:1px solid #c8e2d1}
+.voice-row strong{font-size:15px}
+.voice-row p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.auto-status{margin:12px 0 0;font-size:14.5px;font-weight:600;color:var(--green)}
+.auto-card .btn{margin-top:12px}
+.reminder-banner{display:none;background:var(--amber);color:#3a2703;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;position:relative}
+.reminder-banner.show{display:block}
+.reminder-banner h2{font-size:20px;margin-right:36px}
+.reminder-banner p{margin:5px 0 12px;font-size:14.5px}
+.reminder-banner .banner-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.reminder-banner .btn-primary{background:var(--green);color:#fff}
+.reminder-banner .btn-outline{background:rgba(255,255,255,.75);border-color:rgba(58,39,3,.35);color:#3a2703}
+.banner-dismiss{position:absolute;top:8px;right:8px;width:40px;height:40px;border:none;background:transparent;font-size:19px;color:#3a2703;border-radius:50%}
+
+/* More / help */
+.menu-card{margin-bottom:14px}
+.menu-card h3{font-size:17px;margin-bottom:6px}
+.menu-card p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+.btn-stack{display:grid;gap:10px}
+.steps{margin:0;padding-left:22px}
+.steps li{margin-bottom:9px}
+.help-item{border-top:1px solid var(--line);padding:13px 0}
+.help-item:first-of-type{border-top:none}
+.help-item h4{margin:0 0 4px;font-size:15.5px}
+.help-item p{margin:0;color:var(--muted);font-size:14.5px}
+.danger-zone{border-color:#e5a3a3}
+
+/* Footer */
+footer{margin-top:34px;padding:22px 0 8px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:14px}
+footer .foot-brand{font-weight:800;color:var(--ink);font-size:16px}
+footer a{font-weight:700}
+
+/* Bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));box-shadow:0 -3px 14px rgba(20,60,35,.07)}
+.nav-inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:end}
+.nav-btn{background:none;border:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--muted);position:relative;padding:6px 2px}
+.nav-btn svg{width:23px;height:23px}
+.nav-btn.on{color:var(--green2)}
+.nav-badge{position:absolute;top:5px;right:calc(50% - 24px);background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.nav-add{width:60px;height:60px;border-radius:50%;border:4px solid var(--bg);background:var(--amber);color:#3a2703;font-size:32px;font-weight:800;line-height:1;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(245,158,11,.45)}
+.nav-add-label{text-align:center;font-size:12.5px;font-weight:800;color:var(--ink);margin-top:-8px;padding-bottom:8px}
+
+/* Sheets / modals */
+.overlay{position:fixed;inset:0;background:rgba(14,30,20,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:640px){.overlay{align-items:center;padding:20px}.sheet{border-radius:22px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.sheet-head h2{font-size:22px}
+.sheet-sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+.close-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1}
+.detail-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.detail-amounts .box{background:var(--bg);border-radius:13px;padding:11px;text-align:center}
+.detail-amounts .box .l{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.detail-amounts .box .v{font-weight:800;font-size:17px;margin-top:2px}
+.history{list-style:none;margin:0;padding:0}
+.history li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px}
+.history .h-amt{font-weight:800;color:var(--green2)}
+.pay-box{background:var(--green-soft);border-radius:var(--radius);padding:15px;margin:16px 0}
+.pay-box h3{font-size:16px;margin-bottom:10px}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:#fff;padding:13px 20px;border-radius:13px;font-weight:700;font-size:15px;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Download the app */
+.download-card{background:var(--green);color:#fff;border:none}
+.download-card h3{color:#fff;font-size:19px}
+.download-card p{color:#cde8d6}
+.download-card .steps{color:#eaf6ee}
+.download-card .steps strong{color:#fff}
+.download-btn{font-size:17.5px;min-height:58px;box-shadow:0 5px 16px rgba(0,0,0,.22)}
+.download-btn svg{flex:0 0 auto}
+.download-note{font-size:13.5px;color:#cde8d6;margin:11px 0 0;text-align:center}
+.auth-download{margin-top:18px;border-radius:20px;padding:20px 18px;box-shadow:var(--shadow)}
+.auth-download h2{font-size:21px;margin-bottom:5px}
+.auth-download p{margin:0 0 14px;font-size:14.5px}
+.home-download{margin-top:14px}
+.home-download p{margin-bottom:12px}
+
+/* Auth (login / registration) */
+body.logged-out header,body.logged-out main,body.logged-out nav.bottom{display:none}
+#authScreen{display:none}
+body.logged-out #authScreen{display:block}
+.auth-wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}
+.auth-hero{background:var(--green);color:#fff;margin:0 -16px;padding:28px 20px 24px;border-radius:0 0 24px 24px}
+@media(min-width:560px){.auth-hero{margin:22px 0 0;border-radius:24px}}
+.auth-hero .brand h1{font-size:30px}
+.auth-hero p{color:#cde8d6;margin:12px 0 0;font-size:15px}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 18px;margin-top:18px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--green-soft);border-radius:13px;padding:5px;margin-bottom:18px}
+.auth-tab{min-height:48px;border:none;border-radius:10px;background:transparent;font-weight:800;font-size:15.5px;color:var(--green)}
+.auth-tab.on{background:#fff;color:var(--green);box-shadow:0 1px 5px rgba(20,60,35,.14)}
+.auth-card h2{font-size:22px;margin-bottom:4px}
+.auth-sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+.auth-switch{text-align:center;margin:16px 0 0;font-size:15px}
+.link-btn{background:none;border:none;color:var(--green2);font-weight:800;font-size:15px;padding:8px 4px;text-decoration:underline}
+.forgot-box{display:none;background:var(--amber-soft);border:1px solid #f2d492;border-radius:13px;padding:14px 16px;margin-top:14px;font-size:14.5px}
+.forgot-box.show{display:block}
+.forgot-box p{margin:0 0 12px}
+.legacy-box{background:var(--green-soft);border:1px solid #bfe0cc;border-radius:13px;padding:13px 15px;margin-bottom:15px;font-size:14.5px}
+.legacy-box label{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer}
+.legacy-box input{width:22px;height:22px;flex:0 0 22px;margin-top:1px}
+.auth-note{text-align:center;color:var(--muted);font-size:13.5px;margin:16px 4px 0}
+.logout-btn{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;min-height:40px;padding:7px 15px;font-weight:800;font-size:13.5px}
+
+/* Debtor photo / avatar */
+.debtor-main{display:flex;gap:12px;align-items:center;min-width:0}
+.avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;object-fit:cover;border:2px solid var(--green-soft);background:var(--green-soft)}
+.avatar-initials{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:var(--green);background:var(--green-soft)}
+.debtor-name,.debtor-item{overflow-wrap:anywhere}
+.photo-row{display:flex;gap:14px;align-items:center}
+.photo-preview{width:76px;height:76px;flex:0 0 76px;border-radius:16px;object-fit:cover;border:2px solid var(--green-soft);background:var(--green-soft)}
+.photo-empty{width:76px;height:76px;flex:0 0 76px;border-radius:16px;border:2px dashed #c9d4cb;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;font-weight:700;text-align:center;padding:6px;background:#fff}
+.photo-actions{display:grid;gap:8px;flex:1}
+.detail-head-flex{display:flex;gap:14px;align-items:center;min-width:0}
+.detail-photo{width:78px;height:78px;flex:0 0 78px;border-radius:18px;object-fit:cover;border:2px solid var(--green-soft)}
+.detail-address{margin-top:10px;background:var(--bg);border-radius:12px;padding:11px 14px;font-size:14.5px}
+.detail-address strong{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+</style>
+</head>
+<body class="logged-out">
+
+<!-- LOGIN / REGISTRATION -->
+<section id="authScreen" aria-label="Login or register">
+  <div class="auth-wrap">
+    <div class="auth-hero">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">G</div>
+        <div>
+          <h1>Gbese<span>Book</span></h1>
+          <div class="tagline">No debt forgotten.</div>
+        </div>
+      </div>
+      <p>The trader's credit book — record who owes you, track part payments, and remind them on WhatsApp. <strong style="color:var(--amber)">Free for now.</strong></p>
+    </div>
+
+    <div class="card download-card auth-download js-download-prompt">
+      <h2>Download the GbeseBook app</h2>
+      <p>Android phone? Tap the button and the app downloads straight to your phone — no Play Store, no add-to-home-screen wahala. Then open the file, tap <strong style="color:#fff">Install</strong>, and register inside the app so your book stays in the app.</p>
+      <a class="btn btn-amber btn-block download-btn" href="GbeseBook.apk" download>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+        Download GbeseBook App (Android)
+      </a>
+      <p class="download-note">Free · If your phone asks permission to install, tap Allow, then Install.<br>iPhone users: open this link in Safari and tap Share → Add to Home Screen.</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist" aria-label="Login or create account">
+        <button class="auth-tab on" type="button" id="tabLogin" data-auth-tab="login">Login</button>
+        <button class="auth-tab" type="button" id="tabRegister" data-auth-tab="register">Create account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" novalidate>
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Login with your WhatsApp number and the PIN you chose when you registered.</p>
+        <div class="form-error" id="loginError" role="alert"></div>
+        <div class="field">
+          <label for="loginWhatsapp">WhatsApp number</label>
+          <input id="loginWhatsapp" type="tel" inputmode="tel" placeholder="e.g. 0803 123 4567" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="loginPin">PIN</label>
+          <input id="loginPin" type="password" inputmode="numeric" placeholder="Your PIN" autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Login to my book</button>
+        <p class="auth-switch">New to GbeseBook? <button class="link-btn" type="button" data-auth-tab="register">Create account</button></p>
+        <p class="auth-switch" style="margin-top:2px"><button class="link-btn" type="button" id="forgotBtn">Forgot PIN?</button></p>
+        <div class="forgot-box" id="forgotBox">
+          <p><strong>Your account and records are saved on this phone for now</strong> — there is no online reset, and nobody (not even Evans) can see or reset your PIN from outside. Try the PINs you normally use. If you are still stuck, chat with Evans for help:</p>
+          <a class="btn btn-wa btn-block" href="https://wa.me/2349039950429?text=Hello%20Evansdev%2C%20I%20forgot%20my%20GbeseBook%20PIN%20and%20need%20help" target="_blank" rel="noopener">Chat Evans on WhatsApp · +234 903 995 0429</a>
+        </div>
+      </form>
+
+      <!-- REGISTRATION -->
+      <form id="registerForm" novalidate style="display:none">
+        <h2>Create your account</h2>
+        <p class="auth-sub">Register your shop so your book is yours alone. Other traders can also register on this same phone — every account keeps its own separate records.</p>
+        <div class="form-error" id="registerError" role="alert"></div>
+        <div class="legacy-box" id="legacyBox" style="display:none">
+          <label for="regAttachLegacy">
+            <input type="checkbox" id="regAttachLegacy" checked>
+            <span id="legacyText">We found an existing GbeseBook on this phone. Attach those records to this new account.</span>
+          </label>
+        </div>
+        <div class="field">
+          <label for="regName">Your full name *</label>
+          <input id="regName" type="text" placeholder="e.g. Ngozi Okafor" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="regShop">Shop / business name *</label>
+          <input id="regShop" type="text" placeholder="e.g. Mama Ngozi Provisions" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label for="regWhatsapp">Your WhatsApp number *</label>
+          <input id="regWhatsapp" type="tel" inputmode="tel" placeholder="e.g. 0803 123 4567" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="regAddress">Shop address <span class="hint">— street, area / town</span></label>
+          <input id="regAddress" type="text" placeholder="e.g. 12 Market Road, Rumuokoro, Port Harcourt" autocomplete="street-address">
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="regPin">Choose a PIN * <span class="hint">(4+ digits)</span></label>
+            <input id="regPin" type="password" inputmode="numeric" placeholder="e.g. 1234" autocomplete="new-password">
+          </div>
+          <div class="field">
+            <label for="regPin2">Confirm PIN *</label>
+            <input id="regPin2" type="password" inputmode="numeric" placeholder="Type it again" autocomplete="new-password">
+          </div>
+        </div>
+        <button class="btn btn-amber btn-block" type="submit">Register &amp; open my book</button>
+        <p class="auth-switch">Already registered? <button class="link-btn" type="button" data-auth-tab="login">Login</button></p>
+      </form>
+    </div>
+    <p class="auth-note">Your account and records are saved on this phone for now — backup regularly from inside the app. Free for now, every feature open.</p>
+  </div>
+</section>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">G</div>
+      <div>
+        <h1>Gbese<span>Book</span></h1>
+        <div class="tagline">No debt forgotten.</div>
+      </div>
+      <button class="logout-btn" type="button" data-logout>Logout</button>
+    </div>
+    <div class="shop-line">
+      <span class="shop-name" id="headerShop">Your shop</span>
+      <span class="free-badge">FREE FOR NOW</span>
+    </div>
+    <p class="header-note" id="headerNote">Your account and records are saved on this phone for now.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <section class="view active" id="view-home" aria-label="Home">
+    <div class="reminder-banner" id="reminderBanner" role="alert">
+      <button class="banner-dismiss" type="button" id="reminderBannerDismiss" aria-label="Dismiss reminders banner">✕</button>
+      <h2 id="reminderBannerTitle">Reminders ready</h2>
+      <p id="reminderBannerText">Messages are already prepared automatically.</p>
+      <div class="banner-actions">
+        <button class="btn btn-primary" type="button" id="reminderBannerSendBtn">Send reminders now</button>
+        <button class="btn btn-outline" type="button" id="reminderBannerViewBtn">View list</button>
+      </div>
+    </div>
+    <div class="card hero-total">
+      <div class="label">Total money owed to you</div>
+      <div class="amount" id="statTotal">₦0</div>
+      <div class="sub" id="statTotalSub">Nobody is owing you right now.</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat danger">
+        <div class="label">Overdue</div>
+        <div class="value" id="statOverdue">₦0</div>
+        <div class="hint" id="statOverdueHint">0 people late</div>
+      </div>
+      <div class="stat">
+        <div class="label">People owing</div>
+        <div class="value" id="statPeople">0</div>
+        <div class="hint" id="statDueToday">0 due today</div>
+      </div>
+      <div class="stat good">
+        <div class="label">Collected today</div>
+        <div class="value" id="statToday">₦0</div>
+        <div class="hint">Payments recorded today</div>
+      </div>
+      <div class="stat good">
+        <div class="label">Collected this week</div>
+        <div class="value" id="statWeek">₦0</div>
+        <div class="hint">Last 7 days</div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="btn btn-amber" type="button" data-open-add>+ Add a debt</button>
+      <button class="btn btn-primary" type="button" data-goto="remind">Reminders <span class="count-pill" id="remindCountPill">0</span></button>
+    </div>
+
+    <div class="card download-card home-download js-download-prompt">
+      <h3>Get GbeseBook as an app</h3>
+      <p>Download it straight to your Android phone — one tap, no Play Store.</p>
+      <a class="btn btn-amber btn-block download-btn" href="GbeseBook.apk" download>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+        Download GbeseBook App (Android)
+      </a>
+      <p class="download-note">Open the downloaded file → allow install if your phone asks → tap Install. iPhone: Safari → Share → Add to Home Screen.</p>
+    </div>
+
+    <div class="card daily">
+      <h2 class="section-title" style="margin-top:0;font-size:16px">Today's summary</h2>
+      <p id="dailySummary">—</p>
+    </div>
+
+    <div class="free-banner">
+      <strong>Free for now.</strong> GbeseBook is completely free during this test period — every feature open, no payment, no countdown. Test it well and
+      <a href="https://wa.me/2349039950429?text=Hello%20Evansdev%2C%20I%20am%20testing%20GbeseBook.%20Here%20is%20how%20it%20is%20working%20for%20me%3A%20" target="_blank" rel="noopener">tell us how it works for you</a>.
+    </div>
+
+    <h2 class="section-title">Needs attention</h2>
+    <div id="homeList"></div>
+    <button class="btn btn-outline btn-block" type="button" data-goto="people">See everybody in your book</button>
+  </section>
+
+  <!-- PEOPLE -->
+  <section class="view" id="view-people" aria-label="People owing">
+    <h2 class="section-title" style="margin-top:4px">Your credit book</h2>
+    <div id="sampleNotePeople"></div>
+    <div class="search-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="searchInput" placeholder="Search name, item, phone or address…" aria-label="Search debtors">
+    </div>
+    <div class="chips" id="filterChips" role="group" aria-label="Filter debts">
+      <button class="chip on" type="button" data-filter="all">All</button>
+      <button class="chip" type="button" data-filter="overdue">Overdue</button>
+      <button class="chip" type="button" data-filter="part">Part-paid</button>
+      <button class="chip" type="button" data-filter="paid">Paid</button>
+    </div>
+    <div class="sort-row">
+      <label for="sortSelect">Sort by</label>
+      <select id="sortSelect">
+        <option value="due">Due date (most urgent first)</option>
+        <option value="amountHigh">Biggest balance first</option>
+        <option value="amountLow">Smallest balance first</option>
+        <option value="newest">Newest first</option>
+      </select>
+    </div>
+    <div id="peopleList"></div>
+    <button class="btn btn-amber btn-block" type="button" data-open-add>+ Add a debt</button>
+  </section>
+
+  <!-- REMINDERS -->
+  <section class="view" id="view-remind" aria-label="Reminder centre">
+    <h2 class="section-title" style="margin-top:4px">Reminder Centre</h2>
+    <p class="muted" style="margin-top:0">Everybody due today or overdue is prepared here automatically, with a polite WhatsApp message already written.</p>
+    <div class="auto-card">
+      <div class="auto-head">
+        <div>
+          <h3>Automatic daily reminders</h3>
+          <p>GbeseBook checks who is due and alerts you every day at your chosen time.</p>
+        </div>
+        <label class="switch" aria-label="Turn automatic daily reminders on or off">
+          <input type="checkbox" data-auto-toggle checked aria-label="Automatic daily reminders on or off">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="auto-row">
+        <label for="autoTimeRemind">Alert me at</label>
+        <input id="autoTimeRemind" type="time" value="09:00" data-auto-time aria-label="Daily reminder alert time">
+      </div>
+            <div class="voice-row">
+        <div>
+          <strong>Voice announcement</strong>
+          <p>Speak the names and amounts due when GbeseBook opens.</p>
+        </div>
+        <label class="switch" aria-label="Turn voice announcement on or off">
+          <input type="checkbox" data-voice-toggle checked aria-label="Voice announcement on or off">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <p class="auto-status" data-auto-status></p>
+      <button class="btn btn-outline btn-block btn-sm" type="button" data-auto-permission style="display:none">Allow browser alerts</button>
+      <p class="small muted" style="margin:10px 0 0">WhatsApp needs your tap for each message — that keeps your number safe. GbeseBook prepares everything automatically; you just tap send for each person.</p>
+    </div>
+    <button class="btn btn-outline btn-block" type="button" id="hearReminderBtn" style="margin-bottom:14px">🔊 Hear reminder</button>
+    <div class="queue-bar" id="queueBar">
+      <strong id="queueTitle">Sending reminders</strong>
+      <div id="queueText" class="small"></div>
+      <button class="btn btn-block" type="button" id="queueNextBtn">Send next reminder</button>
+      <button class="btn btn-block" type="button" id="queueStopBtn" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">Stop</button>
+    </div>
+    <button class="btn btn-wa btn-block" type="button" id="sendAllBtn" style="margin-bottom:16px">Send to all, one by one</button>
+    <div id="remindList"></div>
+    <h2 class="section-title">Coming up (next 3 days)</h2>
+    <div id="upcomingList"></div>
+  </section>
+
+  <!-- MORE -->
+  <section class="view" id="view-more" aria-label="Settings, backup and help">
+    <h2 class="section-title" style="margin-top:4px">Settings &amp; more</h2>
+
+    <div class="card menu-card">
+      <h3>My profile</h3>
+      <p>Your shop name and address appear inside every WhatsApp reminder you send.</p>
+      <div class="form-error" id="profileError" role="alert"></div>
+      <div class="field">
+        <label for="setTrader">Your full name</label>
+        <input id="setTrader" type="text" placeholder="e.g. Ngozi Okafor" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="setShop">Shop / business name</label>
+        <input id="setShop" type="text" placeholder="e.g. Mama Ngozi Provisions" autocomplete="organization">
+      </div>
+      <div class="field">
+        <label for="setWhatsapp">Your WhatsApp number</label>
+        <input id="setWhatsapp" type="tel" inputmode="tel" placeholder="e.g. 0803 123 4567" autocomplete="tel">
+        <p class="small muted" style="margin:6px 0 0">This is your login number. If you change it, login next time with the new number and the same PIN.</p>
+      </div>
+      <div class="field">
+        <label for="setAddress">Shop address <span class="hint">— street, area / town</span></label>
+        <input id="setAddress" type="text" placeholder="e.g. 12 Market Road, Rumuokoro, Port Harcourt" autocomplete="street-address">
+      </div>
+      <button class="btn btn-primary btn-block" type="button" id="saveSettingsBtn">Save profile</button>
+      <button class="btn btn-outline btn-block" type="button" data-logout style="margin-top:10px">Logout</button>
+      <p class="small muted" style="margin:12px 0 0">Your account and records are saved on this phone for now. Logout when you share this phone — another trader can login to their own separate book.</p>
+    </div>
+
+    <div class="auto-card">
+      <div class="auto-head">
+        <div>
+          <h3>Automatic daily reminders</h3>
+          <p>Daily alert when debts are due — same setting as in the Reminder Centre.</p>
+        </div>
+        <label class="switch" aria-label="Turn automatic daily reminders on or off">
+          <input type="checkbox" data-auto-toggle checked aria-label="Automatic daily reminders on or off">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="auto-row">
+        <label for="autoTimeMore">Alert me at</label>
+        <input id="autoTimeMore" type="time" value="09:00" data-auto-time aria-label="Daily reminder alert time">
+      </div>
+            <div class="voice-row">
+        <div>
+          <strong>Voice announcement</strong>
+          <p>Speak the names and amounts due when GbeseBook opens.</p>
+        </div>
+        <label class="switch" aria-label="Turn voice announcement on or off">
+          <input type="checkbox" data-voice-toggle checked aria-label="Voice announcement on or off">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <p class="auto-status" data-auto-status></p>
+      <button class="btn btn-outline btn-block btn-sm" type="button" data-auto-permission style="display:none">Allow browser alerts</button>
+      <p class="small muted" style="margin:10px 0 0">WhatsApp needs your tap for each message — that keeps your number safe. GbeseBook prepares everything automatically; you just tap send for each person.</p>
+    </div>
+    <div class="card menu-card">
+      <h3>Backup your book</h3>
+      <p>Your records stay on this phone. Download a backup regularly so nothing is lost if the phone spoils or you change phone.</p>
+      <div class="btn-stack">
+        <button class="btn btn-outline" type="button" id="downloadJsonBtn">Download backup file (for restore)</button>
+        <button class="btn btn-outline" type="button" id="downloadCsvBtn">Download list as CSV (Excel)</button>
+        <button class="btn btn-outline" type="button" id="importBtn">Restore from a backup file</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button class="btn btn-wa" type="button" id="shareSummaryBtn">Share summary on WhatsApp</button>
+        <button class="btn btn-outline" type="button" id="copySummaryBtn">Copy summary</button>
+      </div>
+    </div>
+
+    <div class="card menu-card download-card js-download-prompt">
+      <h3>Download the GbeseBook app</h3>
+      <p>GbeseBook is now a real app for Android. Tap the button and it downloads directly to your phone — no Play Store needed.</p>
+      <a class="btn btn-amber btn-block download-btn" href="GbeseBook.apk" download style="margin-bottom:16px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+        Download GbeseBook App (Android)
+      </a>
+      <ol class="steps">
+        <li>Tap <strong>Download GbeseBook App</strong> above and wait for the download to finish.</li>
+        <li>Open the downloaded <strong>GbeseBook.apk</strong> file (from your notifications or Downloads folder).</li>
+        <li>If your phone asks permission to install, tap <strong>Allow</strong> / <strong>Install anyway</strong> — this is normal for apps downloaded outside Play Store. Only ever install GbeseBook from this page.</li>
+        <li>Tap <strong>Install</strong>, then <strong>Open</strong>. GbeseBook will now sit on your phone like a normal app.</li>
+      </ol>
+      <p class="download-note" style="text-align:left">Already using GbeseBook in your browser? Download a backup above first, then restore it inside the app so your records follow you.<br><br>iPhone users: Apple does not allow direct app downloads, so open this link in Safari and tap Share → Add to Home Screen.</p>
+    </div>
+
+    <div class="card menu-card">
+      <h3>How to use GbeseBook</h3>
+      <div class="help-item">
+        <h4>1. Record who took credit</h4>
+        <p>Tap the big <strong>+</strong> button. Write the debtor's name, WhatsApp number, address, wetin dem take, the amount and the day dem suppose pay. You can even add the debtor's photo so you recognise them. No more lost notebook.</p>
+      </div>
+      <div class="help-item">
+        <h4>2. When dem pay small-small</h4>
+        <p>Open the person's name and tap <strong>Record payment</strong>. GbeseBook go reduce the balance by itself and keep the history. No argument again.</p>
+      </div>
+      <div class="help-item">
+        <h4>3. Remind them on WhatsApp</h4>
+        <p>GbeseBook alerts you automatically every day at the time you choose in <strong>Reminders</strong> (9:00 AM by default). Everybody wey due today or don late go show there with message already written. GbeseBook can also speak the names and amounts due when it opens (voice announcement, in Reminders) — tap <strong>🔊 Hear reminder</strong> to hear it again. WhatsApp needs your tap for each message — just tap <strong>Send on WhatsApp</strong>, polite message, no quarrel.</p>
+      </div>
+      <div class="help-item">
+        <h4>4. Your account &amp; PIN</h4>
+        <p>You login with your WhatsApp number and PIN. Other traders can register on the same phone — each account sees only its own book. Remember your PIN: it is saved on this phone, so there is no online reset.</p>
+      </div>
+      <div class="help-item">
+        <h4>5. Keep your book safe</h4>
+        <p>Your account and records are saved on this phone for now — there is no cloud copy yet. Download a backup from time to time, so even if phone spoil, your book no go lost.</p>
+      </div>
+      <div class="help-item">
+        <h4>Is it really free?</h4>
+        <p>Yes — free for now, everything open, while traders test it. Use am well and tell us wetin you think.</p>
+      </div>
+    </div>
+
+    <div class="card menu-card">
+      <h3>Tell us how it's working</h3>
+      <p>GbeseBook is in test period. Your feedback decides what we build next.</p>
+      <a class="btn btn-wa btn-block" href="https://wa.me/2349039950429?text=Hello%20Evansdev%2C%20I%20am%20testing%20GbeseBook.%20Here%20is%20how%20it%20is%20working%20for%20me%3A%20" target="_blank" rel="noopener">Chat with Evansdev on WhatsApp</a>
+    </div>
+
+    <div class="card menu-card danger-zone">
+      <h3>Start again</h3>
+      <p>Remove the sample people, or clear the whole book and start fresh. Backup first if you need your records.</p>
+      <div class="btn-stack">
+        <button class="btn btn-outline" type="button" id="deleteSamplesBtn2">Delete sample people</button>
+        <button class="btn btn-danger" type="button" id="startFreshBtn">Start fresh — clear everything</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-brand">GbeseBook — no debt forgotten</div>
+    <p>Free for now · Your account and records are saved on this phone for now — backup regularly<br>
+    Built by <strong>Evansdev</strong> ·
+    <a href="https://evansdevhq.github.io/gbesebook/" target="_blank" rel="noopener">About GbeseBook</a> ·
+    <a href="https://wa.me/2349039950429?text=Hello%20Evansdev%2C%20I%20need%20help%20with%20GbeseBook" target="_blank" rel="noopener">Support on WhatsApp</a></p>
+  </footer>
+</main>
+
+<nav class="bottom" aria-label="Main">
+  <div class="nav-inner">
+    <button class="nav-btn on" type="button" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" type="button" data-nav="people">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>
+      My Book
+    </button>
+    <div>
+      <button class="nav-add" type="button" data-open-add aria-label="Add a debt">+</button>
+      <div class="nav-add-label">Add debt</div>
+    </div>
+    <button class="nav-btn" type="button" data-nav="remind">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>
+      Reminders
+      <span class="nav-badge" id="navRemindBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-btn" type="button" data-nav="more">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>
+      More
+    </button>
+  </div>
+</nav>
+
+<!-- ADD / EDIT DEBT -->
+<div class="overlay" id="debtOverlay" role="dialog" aria-modal="true" aria-labelledby="debtFormTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="debtFormTitle">Add a debt</h2>
+      <button class="close-x" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub">Who took credit, and when should they pay?</p>
+    <div class="form-error" id="debtError"></div>
+    <form id="debtForm">
+      <input type="hidden" id="fId">
+      <div class="field">
+        <label for="fName">Debtor name *</label>
+        <input id="fName" type="text" placeholder="e.g. Blessing Okafor" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fPhone">Debtor WhatsApp number <span class="hint">— for reminders, e.g. 0803 123 4567</span></label>
+        <input id="fPhone" type="tel" inputmode="tel" placeholder="0803 123 4567" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fAddress">Debtor address <span class="hint">— house, street, area / town</span></label>
+        <textarea id="fAddress" placeholder="e.g. No. 5 Aba Road, near the junction, Rumuokoro" style="min-height:60px"></textarea>
+      </div>
+      <div class="field">
+        <label>Debtor photo <span class="hint">(optional — camera or gallery)</span></label>
+        <div class="photo-row">
+          <img class="photo-preview" id="photoPreview" alt="Debtor photo preview" style="display:none">
+          <div class="photo-empty" id="photoEmpty">No photo yet</div>
+          <div class="photo-actions">
+            <label class="btn btn-outline btn-sm" for="fPhoto" id="photoPickLabel">Add debtor photo</label>
+            <button class="btn btn-danger btn-sm" type="button" id="photoRemoveBtn" style="display:none">Remove photo</button>
+          </div>
+        </div>
+        <input type="file" id="fPhoto" accept="image/*" hidden>
+        <p class="small muted" style="margin:8px 0 0">The photo is made small and saved on this phone with the record, so you can recognise the debtor.</p>
+      </div>
+      <div class="field">
+        <label for="fItem">What did they take?</label>
+        <input id="fItem" type="text" placeholder="e.g. 1 bag of rice, provisions" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fAmount">Amount (₦) *</label>
+        <input id="fAmount" type="number" inputmode="numeric" min="1" step="any" placeholder="e.g. 15000">
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label for="fTaken">Date taken</label>
+          <input id="fTaken" type="date">
+        </div>
+        <div class="field">
+          <label for="fDue">Due date</label>
+          <input id="fDue" type="date">
+          <div class="quick-due">
+            <button type="button" data-due-days="0">Today</button>
+            <button type="button" data-due-days="3">3 days</button>
+            <button type="button" data-due-days="7">1 week</button>
+            <button type="button" data-due-days="30">1 month</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fNote">Note <span class="hint">(optional)</span></label>
+        <textarea id="fNote" placeholder="Anything you want to remember…"></textarea>
+      </div>
+      <button class="btn btn-amber btn-block" type="submit" id="debtSubmitBtn">Save debt</button>
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailName">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="detail-head-flex">
+        <img class="detail-photo" id="detailPhoto" alt="Debtor photo" style="display:none">
+        <div>
+          <h2 id="detailName">—</h2>
+          <div id="detailMeta" class="muted small"></div>
+        </div>
+      </div>
+      <button class="close-x" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="detail-address" id="detailAddress" style="display:none"><strong>Debtor address</strong><span id="detailAddressText"></span></div>
+    <div id="detailPills" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
+    <div class="detail-amounts">
+      <div class="box"><div class="l">Took</div><div class="v" id="dTook">₦0</div></div>
+      <div class="box"><div class="l">Paid</div><div class="v" id="dPaid">₦0</div></div>
+      <div class="box"><div class="l">Balance</div><div class="v" id="dBalance">₦0</div></div>
+    </div>
+    <div id="detailNote" class="small muted"></div>
+
+    <div class="pay-box" id="payBox">
+      <h3>Record a payment</h3>
+      <div class="form-error" id="payError"></div>
+      <form id="payForm">
+        <div class="two-col">
+          <div class="field" style="margin-bottom:10px">
+            <label for="payAmount">Amount paid (₦)</label>
+            <input id="payAmount" type="number" inputmode="numeric" min="1" step="any" placeholder="e.g. 5000">
+          </div>
+          <div class="field" style="margin-bottom:10px">
+            <label for="payDate">Date</label>
+            <input id="payDate" type="date">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Save payment</button>
+        <button class="btn btn-outline btn-block" type="button" id="markPaidBtn" style="margin-top:10px">Mark fully paid</button>
+      </form>
+    </div>
+
+    <button class="btn btn-wa btn-block" type="button" id="detailRemindBtn">Send WhatsApp reminder</button>
+
+    <h3 style="margin:20px 0 4px;font-size:16px">Payment history</h3>
+    <ul class="history" id="detailHistory"></ul>
+
+    <div class="action-grid">
+      <button class="btn btn-outline" type="button" id="detailEditBtn">Edit details</button>
+      <button class="btn btn-danger" type="button" id="detailDeleteBtn">Delete record</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="overlay" id="confirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="sheet" style="max-width:460px">
+    <div class="sheet-head"><h2 id="confirmTitle">Are you sure?</h2></div>
+    <p class="sheet-sub" id="confirmText"></p>
+    <button class="btn btn-danger btn-block" type="button" id="confirmYesBtn" style="background:var(--red);color:#fff;border-color:var(--red)">Yes, continue</button>
+    <button class="btn btn-outline btn-block" type="button" id="confirmNoBtn" style="margin-top:10px">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "gbesebook_v2";          /* accounts store */
+var LEGACY_KEY = "gbesebook_v1";   /* old single-user book */
+var store = null;                  /* {accounts:[], sessionId} */
+var legacyData = null;             /* old book waiting to be attached */
+var state = null;                  /* current logged-in account */
+var filter = "all";
+var currentDetailId = null;
+var queue = null;
+var autoBannerDismissed = false;
+var autoAlertTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function todayStr(d){
+  d = d || new Date();
+  var m = String(d.getMonth()+1).padStart(2,"0"), day = String(d.getDate()).padStart(2,"0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function addDays(dateStr, n){
+  var p = dateStr.split("-"), d = new Date(+p[0], +p[1]-1, +p[2]);
+  d.setDate(d.getDate()+n);
+  return todayStr(d);
+}
+function daysBetween(a, b){ // b - a in whole days, date strings
+  var pa=a.split("-"), pb=b.split("-");
+  var da=Date.UTC(+pa[0],+pa[1]-1,+pa[2]), db=Date.UTC(+pb[0],+pb[1]-1,+pb[2]);
+  return Math.round((db-da)/86400000);
+}
+function fmtDate(s){
+  if(!s) return "—";
+  var p=s.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+}
+function naira(n){
+  n = Math.round(Number(n)||0);
+  return "₦" + n.toLocaleString("en-NG");
+}
+function normalizePhone(raw){
+  var d = String(raw||"").replace(/\D/g,"");
+  if(!d) return "";
+  if(d.indexOf("234")===0) return d;
+  if(d.charAt(0)==="0") return "234" + d.slice(1);
+  if(d.length===10) return "234" + d;
+  return d;
+}
+function validWhatsapp(raw){
+  var d = normalizePhone(raw);
+  if(!d) return "";
+  if(d.indexOf("234")===0) return /^234[789][01]\d{8}$/.test(d) ? d : "";
+  return (d.length>=10 && d.length<=15) ? d : "";
+}
+function hashPin(pin, salt){
+  var h = 5381, str = String(salt) + ":" + String(pin), i;
+  for(i=0;i<str.length;i++){ h = (((h<<5)+h) + str.charCodeAt(i)) >>> 0; }
+  return "h" + h.toString(36);
+}
+/* The PIN salt lives on the account (pinSalt), separate from the editable
+   WhatsApp number, so changing the number in Profile can never change the
+   salt and lock the trader out. Older accounts have no pinSalt yet: their
+   hash was salted with the WhatsApp number they registered with, and they
+   are migrated safely on login or on their first profile edit (below). */
+function newPinSalt(){
+  return "salt-" + uid() + "-" + uid();
+}
+function initials(name){
+  var parts = String(name||"?").trim().split(/\s+/);
+  return ((parts[0]||"?").charAt(0) + (parts[1]?parts[1].charAt(0):"")).toUpperCase();
+}
+function avatarHtml(d){
+  if(d.photo) return '<img class="avatar" src="'+esc(d.photo)+'" alt="Photo of '+esc(d.name)+'">';
+  return '<span class="avatar avatar-initials" aria-hidden="true">'+esc(initials(d.name))+'</span>';
+}
+function paidOf(debt){
+  return (debt.payments||[]).reduce(function(s,p){ return s + (Number(p.amount)||0); },0);
+}
+function balanceOf(debt){ return Math.max(0, (Number(debt.amount)||0) - paidOf(debt)); }
+function statusOf(debt){
+  var bal = balanceOf(debt), t = todayStr();
+  if(bal<=0) return "paid";
+  if(debt.due && debt.due < t) return "overdue";
+  if(debt.due === t) return "today";
+  if(paidOf(debt)>0) return "part";
+  return "owing";
+}
+function dueLabel(debt){
+  var bal = balanceOf(debt);
+  if(bal<=0) return "Fully paid";
+  if(!debt.due) return "No due date";
+  var diff = daysBetween(todayStr(), debt.due);
+  if(diff<0) return "Overdue by " + Math.abs(diff) + (Math.abs(diff)===1?" day":" days") + " · was due " + fmtDate(debt.due);
+  if(diff===0) return "Due today · " + fmtDate(debt.due);
+  if(diff===1) return "Due tomorrow · " + fmtDate(debt.due);
+  return "Due in " + diff + " days · " + fmtDate(debt.due);
+}
+function pillHtml(debt){
+  var st = statusOf(debt), out = "";
+  if(debt.sample) out += '<span class="pill pill-sample">SAMPLE</span> ';
+  if(st==="overdue") out += '<span class="pill pill-overdue">OVERDUE</span>';
+  else if(st==="today") out += '<span class="pill pill-today">DUE TODAY</span>';
+  else if(st==="part") out += '<span class="pill pill-part">PART-PAID</span>';
+  else if(st==="paid") out += '<span class="pill pill-paid">PAID ✓</span>';
+  else out += '<span class="pill pill-owing">OWING</span>';
+  if(st!=="paid" && paidOf(debt)>0 && st!=="part") out += ' <span class="pill pill-part">PART-PAID</span>';
+  return out;
+}
+
+/* ---------- state ---------- */
+function sampleDebts(){
+  var t = todayStr();
+  return [
+    {id:uid(),sample:true,name:"Blessing Okafor",phone:"08031234567",address:"No. 5 Aba Road, Rumuokoro (sample)",photo:"",item:"1 bag of rice + provisions",amount:42000,dateTaken:addDays(t,-12),due:addDays(t,-3),note:"Sample person — delete when ready.",remindedOn:"",createdAt:Date.now()-4000,
+     payments:[{id:uid(),amount:15000,date:addDays(t,-6),note:""}]},
+    {id:uid(),sample:true,name:"Musa Ibrahim",phone:"08059876543",address:"Shop 3, Mile 3 Market (sample)",photo:"",item:"Phone accessories",amount:18500,dateTaken:addDays(t,-7),due:t,note:"Sample person — delete when ready.",remindedOn:"",createdAt:Date.now()-3000,payments:[]},
+    {id:uid(),sample:true,name:"Aunty Funke",phone:"07035551234",address:"14 Olu Obasanjo Road, D-Line (sample)",photo:"",item:"Ankara fabric (6 yards)",amount:24000,dateTaken:addDays(t,-4),due:addDays(t,5),note:"Sample person — delete when ready.",remindedOn:"",createdAt:Date.now()-2000,
+     payments:[{id:uid(),amount:10000,date:addDays(t,-1),note:""}]},
+    {id:uid(),sample:true,name:"Chinedu Eze",phone:"08124445566",address:"8 Ada George Road, Port Harcourt (sample)",photo:"",item:"Generator fuel + engine oil",amount:12000,dateTaken:addDays(t,-15),due:addDays(t,-8),note:"Sample person — fully paid example.",remindedOn:"",createdAt:Date.now()-1000,
+     payments:[{id:uid(),amount:7000,date:addDays(t,-10),note:""},{id:uid(),amount:5000,date:addDays(t,-8),note:""}]}
+  ];
+}
+function dummyState(){ return {shop:"",trader:"",whatsapp:"",address:"",debts:[],
+  autoReminder:{enabled:true,time:"09:00",voiceEnabled:true,lastAlertDate:""}}; }
+function currentAccount(){
+  if(!store || !store.sessionId) return null;
+  for(var i=0;i<store.accounts.length;i++)
+    if(store.accounts[i].id===store.sessionId) return store.accounts[i];
+  return null;
+}
+function load(){
+  store = {accounts:[], sessionId:null};
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      if(parsed && Array.isArray(parsed.accounts)) store = parsed;
+    }
+  }catch(e){}
+  /* Old single-user book (v1): offer to attach it to the first account.
+     Ignore it if it is only untouched samples from a quick look. */
+  legacyData = null;
+  if(!store.accounts.length){
+    try{
+      var lraw = localStorage.getItem(LEGACY_KEY);
+      if(lraw){
+        var legacy = JSON.parse(lraw);
+        if(legacy && Array.isArray(legacy.debts)){
+          var hasReal = legacy.debts.some(function(d){ return !d.sample; });
+          if(hasReal || legacy.shop || legacy.trader) legacyData = legacy;
+        }
+      }
+    }catch(e){}
+  }
+  state = currentAccount() || dummyState();
+}
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(store));
+    return true;
+  }catch(e){
+    return false; /* storage full — caller shows a clear message */
+  }
+}
+function storageFullMsg(){
+  return "This phone's storage for GbeseBook is full. Download a backup, delete old records or photos, then try again. Nothing was saved.";
+}
+function findDebt(id){
+  for(var i=0;i<state.debts.length;i++) if(state.debts[i].id===id) return state.debts[i];
+  return null;
+}
+function openDebts(){ return state.debts.filter(function(d){ return balanceOf(d)>0; }); }
+function reminderDebts(){
+  var t = todayStr();
+  return openDebts().filter(function(d){ return d.due && d.due<=t; })
+    .sort(function(a,b){ return a.due<b.due?-1:a.due>b.due?1:balanceOf(b)-balanceOf(a); });
+}
+
+/* ---------- toast / confirm ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+var confirmCb = null;
+function askQuestion(title, text, yesLabel, cb){
+  $("confirmTitle").textContent = title;
+  $("confirmText").textContent = text;
+  $("confirmYesBtn").textContent = yesLabel || "Yes, continue";
+  confirmCb = cb;
+  $("confirmOverlay").classList.add("show");
+}
+$("confirmYesBtn").addEventListener("click", function(){
+  $("confirmOverlay").classList.remove("show");
+  if(confirmCb) confirmCb();
+  confirmCb = null;
+});
+$("confirmNoBtn").addEventListener("click", function(){
+  $("confirmOverlay").classList.remove("show");
+  confirmCb = null;
+});
+
+/* ---------- navigation ---------- */
+function goto(view){
+  ["home","people","remind","more"].forEach(function(v){
+    $("view-"+v).classList.toggle("active", v===view);
+  });
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-nav")===view);
+  });
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-nav]").forEach(function(b){
+  b.addEventListener("click", function(){ goto(b.getAttribute("data-nav")); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){ goto(b.getAttribute("data-goto")); });
+});
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click", function(){ b.closest(".overlay").classList.remove("show"); });
+});
+document.querySelectorAll(".overlay").forEach(function(ov){
+  ov.addEventListener("click", function(e){
+    if(e.target===ov) ov.classList.remove("show");
+  });
+});
+
+/* ---------- debtor card ---------- */
+function debtorCard(d){
+  var bal = balanceOf(d), paid = paidOf(d), st = statusOf(d);
+  var pct = d.amount>0 ? Math.min(100, Math.round(paid/d.amount*100)) : 100;
+  var html = '<button type="button" class="debtor" data-open-debt="'+esc(d.id)+'" aria-label="Open '+esc(d.name)+'">';
+  html += '<div class="debtor-top"><div class="debtor-main">'+avatarHtml(d)+'<div><div class="debtor-name">'+esc(d.name)+'</div>';
+  html += '<div class="debtor-item">'+esc(d.item||"Credit")+'</div></div></div>';
+  html += '<div class="balance"><div class="amt">'+(bal>0?naira(bal):"Paid ✓")+'</div>';
+  html += '<div class="of">'+(bal>0?("of "+naira(d.amount)):"of "+naira(d.amount))+'</div></div></div>';
+  html += '<div class="debtor-meta">'+pillHtml(d);
+  html += '<span class="'+(st==="overdue"?"over":"")+'">'+esc(dueLabel(d))+'</span>';
+  if(d.phone) html += '<span>'+esc(d.phone)+'</span>';
+  if(d.address) html += '<span>'+esc(d.address)+'</span>';
+  html += '</div>';
+  if(paid>0 && bal>0) html += '<div class="progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>';
+  html += '</button>';
+  return html;
+}
+function bindDebtCards(container){
+  container.querySelectorAll("[data-open-debt]").forEach(function(el){
+    el.addEventListener("click", function(){ openDetail(el.getAttribute("data-open-debt")); });
+  });
+}
+function emptyHtml(title, sub){
+  return '<div class="card empty"><div class="big">'+esc(title)+'</div><p class="muted" style="margin:0">'+esc(sub)+'</p></div>';
+}
+function sampleNoteHtml(){
+  var n = state.debts.filter(function(d){ return d.sample; }).length;
+  if(!n) return "";
+  return '<div class="sample-note"><strong>These are sample people</strong> so you can test GbeseBook. When you are ready for your real book, remove them.<div style="margin-top:10px"><button class="btn btn-outline btn-sm" type="button" data-delete-samples>Delete all samples ('+n+')</button></div></div>';
+}
+function bindSampleButtons(scope){
+  scope.querySelectorAll("[data-delete-samples]").forEach(function(b){
+    b.addEventListener("click", deleteSamples);
+  });
+}
+function deleteSamples(){
+  var n = state.debts.filter(function(d){ return d.sample; }).length;
+  if(!n){ toast("No sample people in your book."); return; }
+  askQuestion("Delete sample people?", "This removes the "+n+" SAMPLE records. Your own records will not be touched.", "Delete samples", function(){
+    state.debts = state.debts.filter(function(d){ return !d.sample; });
+    save(); render();
+    toast("Samples deleted. Your book is ready.");
+  });
+}
+
+
+/* ---------- render ---------- */
+function render(){
+  if(!currentAccount()) return;
+  var t = todayStr();
+  var open = openDebts();
+  var total = open.reduce(function(s,d){ return s+balanceOf(d); },0);
+  var overdue = open.filter(function(d){ return d.due && d.due<t; });
+  var overdueAmt = overdue.reduce(function(s,d){ return s+balanceOf(d); },0);
+  var dueToday = open.filter(function(d){ return d.due===t; });
+  var weekStart = addDays(t,-6);
+  var collectedToday = 0, collectedWeek = 0;
+  state.debts.forEach(function(d){
+    (d.payments||[]).forEach(function(p){
+      if(p.date===t) collectedToday += Number(p.amount)||0;
+      if(p.date>=weekStart && p.date<=t) collectedWeek += Number(p.amount)||0;
+    });
+  });
+
+  $("headerShop").textContent = state.shop ? state.shop : "Your shop";
+  var noteBits = [];
+  if(state.trader) noteBits.push(state.trader);
+  if(state.whatsapp) noteBits.push("WhatsApp " + state.whatsapp);
+  if(state.address) noteBits.push(state.address);
+  $("headerNote").textContent = (noteBits.length ? noteBits.join(" · ") + " — " : "") +
+    "your account and records are saved on this phone for now.";
+  $("statTotal").textContent = naira(total);
+  $("statTotalSub").textContent = open.length
+    ? open.length + (open.length===1?" person is":" people are") + " owing you."
+    : "Nobody is owing you right now. Well done!";
+  $("statOverdue").textContent = naira(overdueAmt);
+  $("statOverdueHint").textContent = overdue.length + (overdue.length===1?" person late":" people late");
+  $("statPeople").textContent = open.length;
+  $("statDueToday").textContent = dueToday.length + " due today";
+  $("statToday").textContent = naira(collectedToday);
+  $("statWeek").textContent = naira(collectedWeek);
+
+  var reminders = reminderDebts();
+  $("remindCountPill").textContent = reminders.length;
+  var badge = $("navRemindBadge");
+  badge.textContent = reminders.length;
+  badge.style.display = reminders.length ? "flex" : "none";
+  updateReminderBanner(reminders);
+  syncAutoReminderUI();
+  syncNativeDueSummary();
+
+  var summary;
+  if(!state.debts.length){
+    summary = "Your book is empty. Tap + Add a debt to record your first credit sale.";
+  } else if(!open.length){
+    summary = "Everybody don pay finish — your book is clean. " + (collectedToday?("You collected "+naira(collectedToday)+" today."):"");
+  } else {
+    summary = open.length + (open.length===1?" person owes":" people owe") + " you " + naira(total) + " in total. ";
+    if(overdue.length) summary += overdue.length + (overdue.length===1?" person is":" people are") + " overdue (" + naira(overdueAmt) + ") — check Reminders and send them a polite message. ";
+    if(dueToday.length) summary += dueToday.length + (dueToday.length===1?" person is":" people are") + " due to pay today. ";
+    summary += collectedToday ? ("You have collected " + naira(collectedToday) + " today. Keep going!") : "No payment recorded yet today.";
+  }
+  $("dailySummary").textContent = summary;
+
+  // Home: attention list (overdue + due today, then next due), max 5
+  var attention = open.slice().sort(function(a,b){
+    var ad=a.due||"9999-12-31", bd=b.due||"9999-12-31";
+    return ad<bd?-1:ad>bd?1:balanceOf(b)-balanceOf(a);
+  }).slice(0,5);
+  var homeList = $("homeList");
+  homeList.innerHTML = sampleNoteHtml() + (attention.length
+    ? attention.map(debtorCard).join("")
+    : emptyHtml("Nobody is owing you", "When you sell on credit, tap + Add a debt so no debt is forgotten."));
+  bindDebtCards(homeList); bindSampleButtons(homeList);
+
+  renderPeople();
+  renderReminders();
+  if(document.activeElement !== $("setShop")) $("setShop").value = state.shop || "";
+  if(document.activeElement !== $("setTrader")) $("setTrader").value = state.trader || "";
+  if(document.activeElement !== $("setWhatsapp")) $("setWhatsapp").value = state.whatsapp || "";
+  if(document.activeElement !== $("setAddress")) $("setAddress").value = state.address || "";
+}
+
+function renderPeople(){
+  var q = ($("searchInput").value||"").trim().toLowerCase();
+  var sort = $("sortSelect").value;
+  var t = todayStr();
+  var list = state.debts.filter(function(d){
+    var st = statusOf(d);
+    if(filter==="overdue" && !(balanceOf(d)>0 && d.due && d.due<t)) return false;
+    if(filter==="part" && !(balanceOf(d)>0 && paidOf(d)>0)) return false;
+    if(filter==="paid" && st!=="paid") return false;
+    if(q){
+      var hay = (d.name+" "+(d.item||"")+" "+(d.phone||"")+" "+(d.address||"")).toLowerCase();
+      if(hay.indexOf(q)===-1) return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){
+    if(sort==="amountHigh") return balanceOf(b)-balanceOf(a);
+    if(sort==="amountLow") return balanceOf(a)-balanceOf(b);
+    if(sort==="newest") return (b.createdAt||0)-(a.createdAt||0);
+    var ap = balanceOf(a)<=0?1:0, bp = balanceOf(b)<=0?1:0;
+    if(ap!==bp) return ap-bp;
+    var ad=a.due||"9999-12-31", bd=b.due||"9999-12-31";
+    return ad<bd?-1:ad>bd?1:balanceOf(b)-balanceOf(a);
+  });
+  $("sampleNotePeople").innerHTML = sampleNoteHtml();
+  bindSampleButtons($("sampleNotePeople"));
+  var el = $("peopleList");
+  if(!list.length){
+    el.innerHTML = q
+      ? emptyHtml("No match for “"+q+"”", "Check the spelling, or clear the search to see everybody.")
+      : (filter==="paid" ? emptyHtml("No paid records yet", "When somebody finishes paying, they will show here.")
+        : filter==="overdue" ? emptyHtml("Nobody is overdue", "Good news — no late payments in your book.")
+        : filter==="part" ? emptyHtml("No part payments yet", "People who have paid small-small will show here.")
+        : emptyHtml("Your book is empty", "Tap + Add a debt to record your first credit sale."));
+    return;
+  }
+  el.innerHTML = list.map(debtorCard).join("");
+  bindDebtCards(el);
+}
+$("searchInput").addEventListener("input", renderPeople);
+$("sortSelect").addEventListener("change", renderPeople);
+$("filterChips").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-filter]");
+  if(!btn) return;
+  filter = btn.getAttribute("data-filter");
+  document.querySelectorAll("#filterChips .chip").forEach(function(c){
+    c.classList.toggle("on", c===btn);
+  });
+  renderPeople();
+});
+
+/* ---------- reminders ---------- */
+function reminderMessage(d){
+  var shop = state.shop || "our shop";
+  var first = (d.name||"").trim().split(/\s+/)[0] || "friend";
+  var lines = [];
+  lines.push("Good day " + first + ", this is " + shop + (state.address ? " (" + state.address + ")" : "") + ".");
+  lines.push("");
+  lines.push("Friendly reminder about the " + (d.item ? d.item : "items") + " you took on credit" +
+    (d.dateTaken ? " on " + fmtDate(d.dateTaken) : "") + ".");
+  if(paidOf(d)>0){
+    lines.push("Total was " + naira(d.amount) + ", you have paid " + naira(paidOf(d)) + ", balance remaining is " + naira(balanceOf(d)) + ".");
+  } else {
+    lines.push("The balance is " + naira(balanceOf(d)) + ".");
+  }
+  if(d.due){
+    var diff = daysBetween(todayStr(), d.due);
+    if(diff<0) lines.push("It was due on " + fmtDate(d.due) + ". Please try and settle it today, abeg.");
+    else if(diff===0) lines.push("Today (" + fmtDate(d.due) + ") is the due date. Please try and settle it today.");
+    else lines.push("It is due on " + fmtDate(d.due) + ".");
+  }
+  lines.push("");
+  lines.push("Thank you for your patronage. God bless you.");
+  if(state.trader) lines.push("— " + state.trader + ", " + shop);
+  return lines.join("\n");
+}
+function waLink(d){
+  var phone = normalizePhone(d.phone);
+  if(!phone) return "";
+  return "https://wa.me/" + phone + "?text=" + encodeURIComponent(reminderMessage(d));
+}
+function markReminded(d){
+  d.remindedOn = todayStr();
+  save();
+}
+function remindCard(d, upcoming){
+  var st = statusOf(d);
+  var link = waLink(d);
+  var html = '<div class="remind-card'+(st==="overdue"?" over":"")+'">';
+  html += '<div class="debtor-top"><div class="debtor-main">'+avatarHtml(d)+'<div><div class="debtor-name">'+esc(d.name)+'</div>';
+  html += '<div class="debtor-item">'+esc(d.item||"Credit")+'</div></div></div>';
+  html += '<div class="balance"><div class="amt">'+naira(balanceOf(d))+'</div><div class="of">balance</div></div></div>';
+  html += '<div class="debtor-meta">'+pillHtml(d)+'<span class="'+(st==="overdue"?"over":"")+'">'+esc(dueLabel(d))+'</span>';
+  if(d.remindedOn===todayStr()) html += '<span class="reminded-tag">Reminded today ✓</span>';
+  html += '</div>';
+  html += '<div class="remind-actions">';
+  if(link){
+    html += '<a class="btn btn-wa btn-sm" href="'+esc(link)+'" target="_blank" rel="noopener" data-remind-send="'+esc(d.id)+'">Send on WhatsApp</a>';
+  } else {
+    html += '<button class="btn btn-outline btn-sm" type="button" data-add-phone="'+esc(d.id)+'">Add WhatsApp number</button>';
+  }
+  html += '<button class="btn btn-outline btn-sm" type="button" data-open-debt="'+esc(d.id)+'">Open record</button>';
+  html += '</div></div>';
+  return html;
+}
+function renderReminders(){
+  var list = reminderDebts();
+  var el = $("remindList");
+  $("sendAllBtn").style.display = list.length ? "" : "none";
+  el.innerHTML = list.length
+    ? list.map(function(d){ return remindCard(d,false); }).join("")
+    : emptyHtml("No reminders needed today", "Nobody is due today or overdue. GbeseBook will prepare reminders here automatically when payment is due.");
+  bindDebtCards(el);
+  el.querySelectorAll("[data-remind-send]").forEach(function(a){
+    a.addEventListener("click", function(){
+      var d = findDebt(a.getAttribute("data-remind-send"));
+      if(d){ markReminded(d); setTimeout(render, 400); }
+    });
+  });
+  el.querySelectorAll("[data-add-phone]").forEach(function(b){
+    b.addEventListener("click", function(){ openEdit(b.getAttribute("data-add-phone")); });
+  });
+
+  var t = todayStr(), soon = addDays(t,3);
+  var upcoming = openDebts().filter(function(d){ return d.due && d.due>t && d.due<=soon; })
+    .sort(function(a,b){ return a.due<b.due?-1:1; });
+  var up = $("upcomingList");
+  up.innerHTML = upcoming.length
+    ? upcoming.map(function(d){ return remindCard(d,true); }).join("")
+    : '<p class="muted small">Nobody is due in the next 3 days.</p>';
+  bindDebtCards(up);
+  up.querySelectorAll("[data-remind-send]").forEach(function(a){
+    a.addEventListener("click", function(){
+      var d = findDebt(a.getAttribute("data-remind-send"));
+      if(d){ markReminded(d); setTimeout(render, 400); }
+    });
+  });
+  up.querySelectorAll("[data-add-phone]").forEach(function(b){
+    b.addEventListener("click", function(){ openEdit(b.getAttribute("data-add-phone")); });
+  });
+}
+
+
+/* ---------- automatic daily reminders ---------- */
+/* Honest scope: WhatsApp does not allow auto-sending from a trader's
+   personal number (that needs the paid WhatsApp Business API + a server).
+   So GbeseBook automates everything else: it checks daily, alerts the
+   trader at their chosen time, pre-writes every message, and walks them
+   through the queue one tap per message. Inside the Android app the
+   native bridge shows a daily phone notification even when GbeseBook is
+   closed; tapping it opens this page at #reminders. */
+function ensureAutoSettings(){
+  if(!state.autoReminder || typeof state.autoReminder !== "object")
+    state.autoReminder = {enabled:true, time:"09:00", voiceEnabled:true, lastAlertDate:""};
+  if(typeof state.autoReminder.enabled !== "boolean") state.autoReminder.enabled = true;
+  if(typeof state.autoReminder.voiceEnabled !== "boolean") state.autoReminder.voiceEnabled = true;
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(state.autoReminder.time || ""))
+    state.autoReminder.time = "09:00";
+  if(typeof state.autoReminder.lastAlertDate !== "string") state.autoReminder.lastAlertDate = "";
+  return state.autoReminder;
+}
+function formatReminderTime(time){
+  var p = String(time || "09:00").split(":"), h = parseInt(p[0],10), m = p[1] || "00";
+  var suffix = h >= 12 ? "PM" : "AM";
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return h12 + ":" + m + " " + suffix;
+}
+function nativeBridge(){
+  try{
+    return (window.GbeseNative && typeof window.GbeseNative.setDailyReminder === "function")
+      ? window.GbeseNative : null;
+  }catch(e){ return null; }
+}
+function applyNativeReminder(){
+  var s = ensureAutoSettings(), did = false;
+  try{
+    if(window.GbeseNative && typeof window.GbeseNative.setDailyReminder === "function"){
+      var p = s.time.split(":");
+      window.GbeseNative.setDailyReminder(parseInt(p[0],10), parseInt(p[1],10), !!s.enabled);
+      did = true;
+    }
+  }catch(e){}
+  try{
+    if(window.GbeseNative && typeof window.GbeseNative.setVoiceReminder === "function"){
+      window.GbeseNative.setVoiceReminder(!!(s.enabled && s.voiceEnabled));
+      did = true;
+    }
+  }catch(e){}
+  syncNativeDueSummary();
+  return did;
+}
+function syncNativeDueSummary(){
+  /* Lets the Android daily alarm name (and speak) the debtors due. */
+  try{
+    if(!window.GbeseNative || typeof window.GbeseNative.setDueSummary !== "function") return;
+    if(!currentAccount()) return;
+    var summary = reminderDebts().map(function(d){
+      return {name:d.name, amount:Math.round(balanceOf(d)), dueLabel:dueLabel(d)};
+    });
+    window.GbeseNative.setDueSummary(JSON.stringify(summary));
+  }catch(e){}
+}
+function readyReminderDebts(){
+  var t = todayStr();
+  return reminderDebts().filter(function(d){ return d.remindedOn !== t; });
+}
+function autoStatusText(){
+  var s = ensureAutoSettings(), when = formatReminderTime(s.time);
+  if(!s.enabled)
+    return "Automatic alerts are off. Reminders still prepare here automatically whenever you open GbeseBook.";
+  if(nativeBridge())
+    return "Daily phone alert is ON for " + when + " — your phone will remind you even when GbeseBook is closed. Tap the alert to open the Reminder Centre.";
+  if("Notification" in window && Notification.permission === "granted")
+    return "Browser alert is ON for " + when + " while GbeseBook is open. For alerts when GbeseBook is closed, use the GbeseBook Android app.";
+  if("Notification" in window && Notification.permission === "denied")
+    return "Alert time saved: " + when + ". Browser alerts are blocked in this browser — allow notifications in browser settings, or use the GbeseBook Android app for daily phone alerts.";
+  if("Notification" in window)
+    return "Alert time saved: " + when + ". Allow browser alerts below, or use the GbeseBook Android app for alerts even when GbeseBook is closed.";
+  return "Alert time saved: " + when + ". This browser cannot show alerts — the GbeseBook Android app gives you a daily phone alert even when the app is closed.";
+}
+function syncAutoReminderUI(){
+  if(!currentAccount()) return;
+  var s = ensureAutoSettings();
+  document.querySelectorAll("[data-auto-toggle]").forEach(function(el){
+    el.checked = !!s.enabled;
+  });
+  document.querySelectorAll("[data-voice-toggle]").forEach(function(el){
+    el.checked = !!s.voiceEnabled;
+    el.disabled = !s.enabled;
+  });
+  document.querySelectorAll("[data-auto-time]").forEach(function(el){
+    if(document.activeElement !== el) el.value = s.time;
+    el.disabled = !s.enabled;
+  });
+  document.querySelectorAll("[data-auto-status]").forEach(function(el){
+    el.textContent = autoStatusText();
+  });
+  var showPermission = s.enabled && !nativeBridge() &&
+    ("Notification" in window) && Notification.permission === "default";
+  document.querySelectorAll("[data-voice-toggle]").forEach(function(el){
+  el.addEventListener("change", function(){
+    saveAutoSettings({voiceEnabled: el.checked}, "voice");
+    if(el.checked) announceDueReminders(true); /* let them hear it work */
+  });
+});
+document.querySelectorAll("[data-auto-permission]").forEach(function(el){
+    el.style.display = showPermission ? "" : "none";
+  });
+}
+function saveAutoSettings(patch, announce){
+  var s = ensureAutoSettings();
+  if(typeof patch.enabled === "boolean") s.enabled = patch.enabled;
+  if(typeof patch.voiceEnabled === "boolean") s.voiceEnabled = patch.voiceEnabled;
+  if(patch.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(patch.time)) s.time = patch.time;
+  save();
+  applyNativeReminder();
+  syncAutoReminderUI();
+  updateReminderBanner(reminderDebts());
+  if(announce === "voice"){
+    toast(s.voiceEnabled
+      ? "Voice announcement ON — GbeseBook will speak who is due when it opens."
+      : "Voice announcement turned off.");
+  } else if(announce){
+    toast(s.enabled
+      ? ("Automatic reminders ON — daily alert at " + formatReminderTime(s.time) + ".")
+      : "Automatic reminders turned off.");
+  }
+  checkBrowserAutoAlert();
+}
+document.querySelectorAll("[data-auto-toggle]").forEach(function(el){
+  el.addEventListener("change", function(){
+    saveAutoSettings({enabled: el.checked}, true);
+  });
+});
+document.querySelectorAll("[data-auto-time]").forEach(function(el){
+  el.addEventListener("change", function(){
+    if(el.value) saveAutoSettings({time: el.value}, true);
+    else syncAutoReminderUI();
+  });
+});
+document.querySelectorAll("[data-auto-permission]").forEach(function(el){
+  el.addEventListener("click", function(){
+    if(!("Notification" in window)) return;
+    var doneCalled = false;
+    function done(){
+      if(doneCalled) return;
+      doneCalled = true;
+      syncAutoReminderUI();
+      if(Notification.permission === "granted"){
+        toast("Browser alerts allowed — daily alert at " +
+          formatReminderTime(ensureAutoSettings().time) + " while GbeseBook is open.");
+        checkBrowserAutoAlert();
+      } else {
+        toast("Browser alerts not allowed. You can still use the Android app for daily phone alerts.");
+      }
+    }
+    try{
+      var result = Notification.requestPermission(done);
+      if(result && typeof result.then === "function") result.then(done, done);
+    }catch(e){ done(); }
+  });
+});
+function updateReminderBanner(reminders){
+  var banner = $("reminderBanner");
+  if(!banner) return;
+  var s = ensureAutoSettings();
+  var ready = (reminders || reminderDebts()).filter(function(d){
+    return d.remindedOn !== todayStr();
+  });
+  if(!s.enabled || autoBannerDismissed || !ready.length){
+    banner.classList.remove("show");
+    return;
+  }
+  var overdue = ready.filter(function(d){ return d.due && d.due < todayStr(); }).length;
+  var dueToday = ready.length - overdue;
+  $("reminderBannerTitle").textContent =
+    ready.length + (ready.length === 1 ? " reminder ready" : " reminders ready");
+  var bits = [];
+  if(dueToday) bits.push(dueToday + " due today");
+  if(overdue) bits.push(overdue + " overdue");
+  $("reminderBannerText").textContent = bits.join(" · ") +
+    " — WhatsApp messages already prepared automatically. One tap starts the queue; WhatsApp needs your tap for each message.";
+  banner.classList.add("show");
+}
+function checkBrowserAutoAlert(){
+  if(!currentAccount()) return;
+  var s = ensureAutoSettings();
+  if(!s.enabled || nativeBridge()) return; /* native app alerts instead */
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  if(s.lastAlertDate === todayStr()) return;
+  var ready = readyReminderDebts();
+  if(!ready.length) return;
+  var p = s.time.split(":");
+  var now = new Date();
+  if(now.getHours()*60 + now.getMinutes() < parseInt(p[0],10)*60 + parseInt(p[1],10)) return;
+  var title = "GbeseBook: debts due today";
+  var body = ready.length + (ready.length === 1 ? " reminder" : " reminders") +
+    " ready — tap to send reminders.";
+  function markAlerted(){ s.lastAlertDate = todayStr(); save(); }
+  try{
+    var n = new Notification(title, {body: body, tag: "gbesebook-daily-reminders"});
+    n.onclick = function(){
+      try{ window.focus(); }catch(e){}
+      goto("remind");
+      n.close();
+    };
+    markAlerted();
+  }catch(e){
+    /* Some mobile browsers only allow notifications via a service worker. */
+    try{
+      if(navigator.serviceWorker && navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(reg){
+          return reg.showNotification(title, {body: body, tag: "gbesebook-daily-reminders"});
+        }).then(markAlerted, function(){});
+      }
+    }catch(ex){}
+  }
+}
+function scheduleAutoAlerts(){
+  if(autoAlertTimer) clearInterval(autoAlertTimer);
+  autoAlertTimer = setInterval(checkBrowserAutoAlert, 30000);
+}
+
+
+/* ---------- voice announcement + chime ---------- */
+var reminderAudioCtx = null;
+function playReminderChime(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!reminderAudioCtx) reminderAudioCtx = new AC();
+    if(reminderAudioCtx.state === "suspended") reminderAudioCtx.resume();
+    var t = reminderAudioCtx.currentTime;
+    [880, 1174.66].forEach(function(freq, i){
+      var osc = reminderAudioCtx.createOscillator();
+      var gain = reminderAudioCtx.createGain();
+      var start = t + i * 0.18;
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+      osc.connect(gain);
+      gain.connect(reminderAudioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.5);
+    });
+  }catch(e){}
+}
+function pickReminderVoice(){
+  try{
+    var voices = window.speechSynthesis.getVoices() || [];
+    var prefs = ["en-ng", "en-gb", "en"];
+    for(var i=0;i<prefs.length;i++){
+      for(var j=0;j<voices.length;j++){
+        if(String(voices[j].lang || "").toLowerCase().indexOf(prefs[i]) === 0)
+          return voices[j];
+      }
+    }
+  }catch(e){}
+  return null;
+}
+function speakReminderText(text){
+  if(!("speechSynthesis" in window)) return false;
+  try{
+    window.speechSynthesis.cancel();
+    setTimeout(function(){
+      try{
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-NG";
+        var voice = pickReminderVoice();
+        if(voice){ u.voice = voice; u.lang = voice.lang; }
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      }catch(e){}
+    }, 60);
+    return true;
+  }catch(e){ return false; }
+}
+try{
+  if("speechSynthesis" in window && window.speechSynthesis.addEventListener)
+    window.speechSynthesis.addEventListener("voiceschanged", pickReminderVoice);
+}catch(e){}
+function dueSpeechLine(d){
+  var amount = Math.round(balanceOf(d));
+  var diff = d.due ? daysBetween(todayStr(), d.due) : 0;
+  var when = diff < 0
+    ? ("is overdue by " + Math.abs(diff) + (Math.abs(diff) === 1 ? " day" : " days"))
+    : "is due today";
+  return d.name + "'s debt of " + amount + " naira " + when + ".";
+}
+function announceDueReminders(manual){
+  if(!currentAccount()) return;
+  var s = ensureAutoSettings();
+  if(!manual && (!s.enabled || !s.voiceEnabled)) return;
+  var list = reminderDebts();
+  if(!list.length){
+    if(manual){
+      playReminderChime();
+      if(!speakReminderText("GbeseBook reminder. No debts are due today. Well done."))
+        toast("Voice is not supported on this phone or browser.");
+    }
+    return;
+  }
+  var text = "GbeseBook reminder. " +
+    list.slice(0,3).map(dueSpeechLine).join(" ");
+  if(list.length > 3) text += " And " + (list.length - 3) + " more.";
+  text += " Open Reminder Centre to send messages.";
+  playReminderChime();
+  setTimeout(function(){
+    if(!speakReminderText(text) && manual)
+      toast("Voice is not supported on this phone or browser.");
+  }, 700);
+}
+$("hearReminderBtn").addEventListener("click", function(){
+  announceDueReminders(true);
+});
+
+/* send-to-all queue: one tap per person (WhatsApp rules) */
+function updateQueueBar(){
+  var bar = $("queueBar");
+  if(!queue){ bar.classList.remove("show"); return; }
+  bar.classList.add("show");
+  var remaining = queue.ids.length - queue.index;
+  if(remaining<=0){
+    $("queueTitle").textContent = "All reminders sent ✓";
+    $("queueText").textContent = "You don remind everybody wey due. Well done!";
+    $("queueNextBtn").textContent = "Done";
+    return;
+  }
+  var d = findDebt(queue.ids[queue.index]);
+  $("queueTitle").textContent = "Reminder " + (queue.index+1) + " of " + queue.ids.length;
+  $("queueText").textContent = d
+    ? ("Next: " + d.name + " — " + naira(balanceOf(d)) + ". Tap below, press send in WhatsApp, then come back here for the next person.")
+    : "";
+  $("queueNextBtn").textContent = d ? ("Send to " + d.name + " on WhatsApp") : "Next";
+}
+function startReminderQueue(onlyReady){
+  var base = onlyReady ? readyReminderDebts() : reminderDebts();
+  if(onlyReady && !base.length) base = reminderDebts();
+  var list = base.filter(function(d){ return normalizePhone(d.phone); });
+  var noPhone = base.length - list.length;
+  goto("remind");
+  if(!list.length){
+    toast(base.length
+      ? "Add WhatsApp numbers first, then reminders can send."
+      : "No reminders needed right now.");
+    return;
+  }
+  queue = {ids:list.map(function(d){ return d.id; }), index:0};
+  updateQueueBar();
+  try{ $("queueBar").scrollIntoView({block:"start"}); }
+  catch(e){ window.scrollTo(0,0); }
+  if(noPhone) toast(noPhone + (noPhone===1?" person has":" people have") + " no WhatsApp number — skipped for now.");
+}
+$("sendAllBtn").addEventListener("click", function(){ startReminderQueue(false); });
+$("reminderBannerSendBtn").addEventListener("click", function(){ startReminderQueue(true); });
+$("reminderBannerViewBtn").addEventListener("click", function(){ goto("remind"); });
+$("reminderBannerDismiss").addEventListener("click", function(){
+  autoBannerDismissed = true;
+  $("reminderBanner").classList.remove("show");
+});
+$("queueNextBtn").addEventListener("click", function(){
+  if(!queue) return;
+  if(queue.index >= queue.ids.length){ queue = null; updateQueueBar(); render(); return; }
+  var d = findDebt(queue.ids[queue.index]);
+  queue.index++;
+  if(d){
+    markReminded(d);
+    window.open(waLink(d), "_blank");
+  }
+  updateQueueBar();
+  render();
+});
+$("queueStopBtn").addEventListener("click", function(){
+  queue = null; updateQueueBar(); toast("Reminder queue stopped.");
+});
+
+/* ---------- accounts: registration, login, logout, profile ---------- */
+function showAuth(mode){
+  document.body.classList.add("logged-out");
+  var isLogin = mode !== "register";
+  $("loginForm").style.display = isLogin ? "" : "none";
+  $("registerForm").style.display = isLogin ? "none" : "";
+  $("tabLogin").classList.toggle("on", isLogin);
+  $("tabRegister").classList.toggle("on", !isLogin);
+  var legacyBox = $("legacyBox");
+  if(legacyData){
+    legacyBox.style.display = "";
+    $("legacyText").textContent = "We found an existing GbeseBook on this phone (" +
+      legacyData.debts.length + (legacyData.debts.length===1?" record":" records") +
+      (legacyData.shop ? ", " + legacyData.shop : "") +
+      "). Attach those records to this new account.";
+  } else {
+    legacyBox.style.display = "none";
+  }
+  window.scrollTo(0,0);
+}
+function wantsReminders(){
+  try{ return window.location.hash === "#reminders"; }catch(e){ return false; }
+}
+function clearRemindersHash(){
+  /* Consume the notification deep-link so a later reload opens Home. */
+  try{
+    if(window.history && window.history.replaceState)
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }catch(e){}
+}
+function enterApp(){
+  document.body.classList.remove("logged-out");
+  ensureAutoSettings();
+  autoBannerDismissed = false;
+  applyNativeReminder(); /* re-sync the daily phone alert on every open/login */
+  scheduleAutoAlerts();
+  var openReminders = wantsReminders();
+  goto(openReminders ? "remind" : "home");
+  if(openReminders) clearRemindersHash();
+  render();
+  setTimeout(function(){
+    checkBrowserAutoAlert();
+    announceDueReminders(false);
+  }, 800);
+}
+window.addEventListener("hashchange", function(){
+  if(currentAccount() && wantsReminders()){ goto("remind"); clearRemindersHash(); render(); }
+});
+document.querySelectorAll("[data-auth-tab]").forEach(function(b){
+  b.addEventListener("click", function(){ showAuth(b.getAttribute("data-auth-tab")); });
+});
+$("forgotBtn").addEventListener("click", function(){
+  $("forgotBox").classList.toggle("show");
+});
+function findAccountByWhatsapp(normalized){
+  for(var i=0;i<store.accounts.length;i++)
+    if(normalizePhone(store.accounts[i].whatsapp)===normalized) return store.accounts[i];
+  return null;
+}
+$("registerForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var err = $("registerError");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  err.classList.remove("show");
+  var name = $("regName").value.trim();
+  var shop = $("regShop").value.trim();
+  var whatsappRaw = $("regWhatsapp").value.trim();
+  var address = $("regAddress").value.trim();
+  var pin = $("regPin").value.trim();
+  var pin2 = $("regPin2").value.trim();
+  if(!name) return fail("Please write your full name.");
+  if(!shop) return fail("Please write your shop / business name.");
+  var whatsapp = validWhatsapp(whatsappRaw);
+  if(!whatsapp) return fail("That WhatsApp number does not look correct. Write it like 0803 123 4567.");
+  if(findAccountByWhatsapp(whatsapp))
+    return fail("This WhatsApp number is already registered on this phone. Tap Login above and use your PIN.");
+  if(!/^\d{4,}$/.test(pin)) return fail("Choose a PIN of 4 or more digits, e.g. 1234. Remember it — there is no online reset.");
+  if(pin !== pin2) return fail("The two PINs do not match. Type the same PIN in both boxes.");
+  var attach = !!(legacyData && $("regAttachLegacy").checked);
+  var pinSalt = newPinSalt();
+  var account = {
+    id: uid(), trader: name, shop: shop, whatsapp: whatsappRaw, address: address,
+    pinSalt: pinSalt, pinHash: hashPin(pin, pinSalt), createdAt: Date.now(),
+    autoReminder: {enabled:true, time:"09:00", voiceEnabled:true, lastAlertDate:""},
+    debts: attach ? legacyData.debts : sampleDebts()
+  };
+  store.accounts.push(account);
+  store.sessionId = account.id;
+  if(!save()){
+    store.accounts.pop(); store.sessionId = null;
+    return fail(storageFullMsg());
+  }
+  if(attach){
+    try{ localStorage.removeItem(LEGACY_KEY); }catch(ex){}
+    legacyData = null;
+  }
+  state = account;
+  $("regPin").value = ""; $("regPin2").value = "";
+  enterApp();
+  toast(attach
+    ? ("Welcome, " + name + "! Your old book is now in your account.")
+    : ("Welcome, " + name + "! " + shop + " is ready. Sample people are inside so you can test — delete them anytime."));
+});
+$("loginForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var err = $("loginError");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  err.classList.remove("show");
+  var whatsapp = validWhatsapp($("loginWhatsapp").value.trim());
+  var pin = $("loginPin").value.trim();
+  if(!whatsapp) return fail("Write your WhatsApp number like 0803 123 4567.");
+  if(!pin) return fail("Write your PIN.");
+  var account = findAccountByWhatsapp(whatsapp);
+  var rescued = false;
+  if(account){
+    /* pinSalt is preserved separately from the WhatsApp number. Legacy
+       accounts without one were salted with the number they registered
+       with — which is the number just entered, since it found the account
+       and the PIN is about to verify against it — so migrate them now. */
+    if(account.pinHash !== hashPin(pin, account.pinSalt || whatsapp))
+      return fail("Wrong PIN for that WhatsApp number. Try again, or tap Forgot PIN below. If you changed your WhatsApp number in Profile, try logging in once with your original number and the same PIN — after that, use the new number.");
+    if(!account.pinSalt) account.pinSalt = whatsapp;
+  } else {
+    /* Rescue: an account whose WhatsApp number was changed in Profile
+       before pinSalt existed is locked out under its new number, because
+       its PIN hash is still salted with the original number. If the number
+       entered here plus the PIN exactly match an account's hash, that
+       proves the original credentials — let them in, preserve that salt,
+       and from now on they login with their new number. */
+    var matches = store.accounts.filter(function(a){
+      return a.pinHash === hashPin(pin, whatsapp);
+    });
+    if(matches.length !== 1)
+      return fail("No account with that WhatsApp number on this phone. Check the number, or tap Create account to register.");
+    account = matches[0];
+    account.pinSalt = whatsapp;
+    rescued = true;
+  }
+  store.sessionId = account.id;
+  state = account;
+  save();
+  $("loginPin").value = "";
+  enterApp();
+  toast(rescued
+    ? ("Welcome back, " + (account.trader || account.shop) + "! Next time, login with your new WhatsApp number (" + account.whatsapp + ") and the same PIN.")
+    : ("Welcome back, " + (account.trader || account.shop) + "!"));
+});
+function logout(){
+  queue = null; updateQueueBar();
+  if(autoAlertTimer){ clearInterval(autoAlertTimer); autoAlertTimer = null; }
+  document.querySelectorAll(".overlay.show").forEach(function(ov){ ov.classList.remove("show"); });
+  store.sessionId = null;
+  save();
+  state = dummyState();
+  showAuth("login");
+  toast("Logged out. Your book is safe on this phone.");
+}
+document.querySelectorAll("[data-logout]").forEach(function(b){
+  b.addEventListener("click", logout);
+});
+$("saveSettingsBtn").addEventListener("click", function(){
+  var err = $("profileError");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  err.classList.remove("show");
+  var name = $("setTrader").value.trim();
+  var shop = $("setShop").value.trim();
+  var whatsappRaw = $("setWhatsapp").value.trim();
+  var address = $("setAddress").value.trim();
+  if(!name) return fail("Please write your full name.");
+  if(!shop) return fail("Please write your shop / business name.");
+  var whatsapp = validWhatsapp(whatsappRaw);
+  if(!whatsapp) return fail("That WhatsApp number does not look correct. Write it like 0803 123 4567.");
+  var other = findAccountByWhatsapp(whatsapp);
+  if(other && other.id !== state.id)
+    return fail("Another account on this phone already uses that WhatsApp number.");
+  var numberChanged = whatsapp !== normalizePhone(state.whatsapp);
+  var before = {trader:state.trader, shop:state.shop, whatsapp:state.whatsapp,
+    address:state.address, pinSalt:state.pinSalt};
+  /* Legacy account changing its number for the first time: preserve the
+     original salt (the number it registered with, still stored here)
+     BEFORE overwriting the WhatsApp number, so the PIN keeps working. */
+  if(numberChanged && !state.pinSalt) state.pinSalt = normalizePhone(state.whatsapp);
+  state.trader = name; state.shop = shop; state.whatsapp = whatsappRaw; state.address = address;
+  if(!save()){
+    state.trader = before.trader; state.shop = before.shop;
+    state.whatsapp = before.whatsapp; state.address = before.address;
+    if(before.pinSalt === undefined) delete state.pinSalt;
+    else state.pinSalt = before.pinSalt;
+    return fail(storageFullMsg());
+  }
+  render();
+  toast(numberChanged
+    ? "Profile saved. Next time, login with your new WhatsApp number and the same PIN."
+    : "Profile saved.");
+});
+
+/* ---------- add / edit debt ---------- */
+var pendingPhoto = "";
+function updatePhotoPreview(){
+  var img = $("photoPreview"), empty = $("photoEmpty");
+  if(pendingPhoto){
+    img.src = pendingPhoto; img.style.display = "";
+    empty.style.display = "none";
+    $("photoRemoveBtn").style.display = "";
+    $("photoPickLabel").textContent = "Replace photo";
+  } else {
+    img.removeAttribute("src"); img.style.display = "none";
+    empty.style.display = "";
+    $("photoRemoveBtn").style.display = "none";
+    $("photoPickLabel").textContent = "Add debtor photo";
+  }
+}
+$("photoRemoveBtn").addEventListener("click", function(){
+  pendingPhoto = "";
+  $("fPhoto").value = "";
+  updatePhotoPreview();
+});
+$("fPhoto").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  var err = $("debtError");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  if(file.type && file.type.indexOf("image/")!==0)
+    return fail("That file is not a picture. Choose a photo from your camera or gallery.");
+  var reader = new FileReader();
+  reader.onerror = function(){ fail("Could not read that photo. Try another one."); };
+  reader.onload = function(){
+    var img = new Image();
+    img.onerror = function(){ fail("That photo could not be opened on this phone. Try a JPG or PNG photo."); };
+    img.onload = function(){
+      /* shrink to a small thumbnail so many debtors fit on the phone */
+      function shrink(maxDim, quality){
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width*scale));
+        canvas.height = Math.max(1, Math.round(img.height*scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", quality);
+      }
+      try{
+        var dataUrl = shrink(360, 0.72);
+        if(dataUrl.length > 220000) dataUrl = shrink(256, 0.6);
+        if(dataUrl.length > 220000) dataUrl = shrink(180, 0.55);
+        pendingPhoto = dataUrl;
+        err.classList.remove("show");
+        updatePhotoPreview();
+        toast("Photo added. It will save with this record.");
+      }catch(ex){
+        fail("That photo could not be prepared on this phone. Try another photo.");
+      }
+    };
+    img.src = String(reader.result);
+  };
+  reader.readAsDataURL(file);
+});
+function openAdd(){
+  $("debtFormTitle").textContent = "Add a debt";
+  $("debtSubmitBtn").textContent = "Save debt";
+  $("debtError").classList.remove("show");
+  $("fId").value = "";
+  $("fName").value = ""; $("fPhone").value = ""; $("fAddress").value = ""; $("fItem").value = "";
+  pendingPhoto = ""; $("fPhoto").value = ""; updatePhotoPreview();
+  $("fAmount").value = ""; $("fNote").value = "";
+  $("fTaken").value = todayStr();
+  $("fDue").value = addDays(todayStr(), 7);
+  $("debtOverlay").classList.add("show");
+  setTimeout(function(){ $("fName").focus(); }, 60);
+}
+function openEdit(id){
+  var d = findDebt(id);
+  if(!d) return;
+  $("detailOverlay").classList.remove("show");
+  $("debtFormTitle").textContent = "Edit record";
+  $("debtSubmitBtn").textContent = "Save changes";
+  $("debtError").classList.remove("show");
+  $("fId").value = d.id;
+  $("fName").value = d.name || "";
+  $("fPhone").value = d.phone || "";
+  $("fAddress").value = d.address || "";
+  pendingPhoto = d.photo || ""; $("fPhoto").value = ""; updatePhotoPreview();
+  $("fItem").value = d.item || "";
+  $("fAmount").value = d.amount || "";
+  $("fTaken").value = d.dateTaken || todayStr();
+  $("fDue").value = d.due || "";
+  $("fNote").value = d.note || "";
+  $("debtOverlay").classList.add("show");
+}
+document.querySelectorAll("[data-open-add]").forEach(function(b){
+  b.addEventListener("click", openAdd);
+});
+document.querySelectorAll("[data-due-days]").forEach(function(b){
+  b.addEventListener("click", function(){
+    $("fDue").value = addDays(todayStr(), Number(b.getAttribute("data-due-days")));
+  });
+});
+$("debtForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = $("fName").value.trim();
+  var amount = Number($("fAmount").value);
+  var err = $("debtError");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  if(!name) return fail("Please write the debtor's name.");
+  if(!amount || amount<=0) return fail("Please write the amount they owe, e.g. 15000.");
+  var id = $("fId").value;
+  if(id){
+    var d = findDebt(id);
+    if(!d) return;
+    if(amount < paidOf(d)) return fail("Amount cannot be less than what they have already paid (" + naira(paidOf(d)) + ").");
+    var snapshot = JSON.parse(JSON.stringify(d));
+    d.name = name;
+    d.phone = $("fPhone").value.trim();
+    d.address = $("fAddress").value.trim();
+    d.photo = pendingPhoto;
+    d.item = $("fItem").value.trim();
+    d.amount = amount;
+    d.dateTaken = $("fTaken").value || todayStr();
+    d.due = $("fDue").value || "";
+    d.note = $("fNote").value.trim();
+    d.sample = false;
+    if(!save()){
+      Object.keys(d).forEach(function(k){ delete d[k]; });
+      Object.keys(snapshot).forEach(function(k){ d[k] = snapshot[k]; });
+      return fail(storageFullMsg() + " Try removing the photo.");
+    }
+    $("debtOverlay").classList.remove("show");
+    render();
+    toast("Record updated.");
+    openDetail(id);
+  } else {
+    var nd = {
+      id: uid(), sample:false, name:name,
+      phone:$("fPhone").value.trim(),
+      address:$("fAddress").value.trim(),
+      photo:pendingPhoto,
+      item:$("fItem").value.trim(),
+      amount:amount,
+      dateTaken:$("fTaken").value || todayStr(),
+      due:$("fDue").value || "",
+      note:$("fNote").value.trim(),
+      remindedOn:"", createdAt:Date.now(), payments:[]
+    };
+    state.debts.unshift(nd);
+    if(!save()){
+      state.debts.shift();
+      return fail(storageFullMsg() + " Try removing the photo.");
+    }
+    $("debtOverlay").classList.remove("show");
+    render();
+    toast(name + " added — " + naira(amount) + " recorded. No debt forgotten!");
+    goto("people");
+  }
+});
+
+/* ---------- detail / payments ---------- */
+function openDetail(id){
+  var d = findDebt(id);
+  if(!d) return;
+  currentDetailId = id;
+  var bal = balanceOf(d);
+  $("detailName").textContent = d.name;
+  var dPhoto = $("detailPhoto");
+  if(d.photo){ dPhoto.src = d.photo; dPhoto.style.display = ""; }
+  else { dPhoto.removeAttribute("src"); dPhoto.style.display = "none"; }
+  if(d.address){
+    $("detailAddressText").textContent = d.address;
+    $("detailAddress").style.display = "";
+  } else {
+    $("detailAddress").style.display = "none";
+  }
+  var meta = [];
+  if(d.item) meta.push(d.item);
+  if(d.phone) meta.push(d.phone);
+  meta.push("Taken " + fmtDate(d.dateTaken));
+  meta.push(dueLabel(d));
+  $("detailMeta").textContent = meta.join(" · ");
+  $("detailPills").innerHTML = pillHtml(d) +
+    (d.remindedOn===todayStr() && bal>0 ? ' <span class="pill pill-owing">REMINDED TODAY ✓</span>' : "");
+  $("dTook").textContent = naira(d.amount);
+  $("dPaid").textContent = naira(paidOf(d));
+  $("dBalance").textContent = naira(bal);
+  $("detailNote").textContent = d.note ? ("Note: " + d.note) : "";
+  $("payBox").style.display = bal>0 ? "" : "none";
+  $("payError").classList.remove("show");
+  $("payAmount").value = "";
+  $("payDate").value = todayStr();
+  var remindBtn = $("detailRemindBtn");
+  if(bal<=0){
+    remindBtn.style.display = "none";
+  } else {
+    remindBtn.style.display = "";
+    remindBtn.textContent = normalizePhone(d.phone)
+      ? "Send WhatsApp reminder"
+      : "Add WhatsApp number to remind";
+  }
+  var hist = (d.payments||[]).slice().sort(function(a,b){ return a.date<b.date?1:-1; });
+  $("detailHistory").innerHTML = hist.length
+    ? hist.map(function(p){
+        return '<li><span>' + esc(fmtDate(p.date)) + (p.note ? ' · ' + esc(p.note) : '') +
+          '</span><span class="h-amt">+ ' + naira(p.amount) + '</span></li>';
+      }).join("")
+    : '<li><span class="muted">No payment yet.</span><span></span></li>';
+  $("detailOverlay").classList.add("show");
+}
+$("payForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var d = findDebt(currentDetailId);
+  if(!d) return;
+  var amt = Number($("payAmount").value);
+  var err = $("payError");
+  if(!amt || amt<=0){
+    err.textContent = "Write how much they paid, e.g. 5000.";
+    err.classList.add("show");
+    return;
+  }
+  if(amt > balanceOf(d)){
+    err.textContent = "That is more than the balance (" + naira(balanceOf(d)) + "). Check the amount.";
+    err.classList.add("show");
+    return;
+  }
+  d.payments = d.payments || [];
+  d.payments.push({id:uid(), amount:amt, date:$("payDate").value || todayStr(), note:""});
+  d.sample = false;
+  save(); render();
+  var bal = balanceOf(d);
+  toast(bal<=0 ? (d.name + " don pay finish ✓") : ("Payment saved. Balance now " + naira(bal) + "."));
+  openDetail(d.id);
+});
+$("markPaidBtn").addEventListener("click", function(){
+  var d = findDebt(currentDetailId);
+  if(!d || balanceOf(d)<=0) return;
+  askQuestion("Mark fully paid?", d.name + " will be recorded as paying the full balance of " + naira(balanceOf(d)) + " today.", "Mark paid", function(){
+    d.payments = d.payments || [];
+    d.payments.push({id:uid(), amount:balanceOf(d), date:todayStr(), note:"Marked fully paid"});
+    d.sample = false;
+    save(); render(); openDetail(d.id);
+    toast(d.name + " don pay finish ✓");
+  });
+});
+$("detailRemindBtn").addEventListener("click", function(){
+  var d = findDebt(currentDetailId);
+  if(!d) return;
+  if(!normalizePhone(d.phone)){ openEdit(d.id); return; }
+  markReminded(d);
+  window.open(waLink(d), "_blank");
+  render();
+  setTimeout(function(){ openDetail(d.id); }, 300);
+});
+$("detailEditBtn").addEventListener("click", function(){ openEdit(currentDetailId); });
+$("detailDeleteBtn").addEventListener("click", function(){
+  var d = findDebt(currentDetailId);
+  if(!d) return;
+  askQuestion("Delete this record?", d.name + "'s record (" + naira(balanceOf(d)) + " balance) will be removed from your book. This cannot be undone.", "Delete record", function(){
+    state.debts = state.debts.filter(function(x){ return x.id!==d.id; });
+    save();
+    $("detailOverlay").classList.remove("show");
+    render();
+    toast("Record deleted.");
+  });
+});
+
+/* ---------- backup / share ---------- */
+function download(filename, content, type){
+  var blob = new Blob([content], {type:type});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+$("downloadJsonBtn").addEventListener("click", function(){
+  var data = {app:"GbeseBook", version:2, exportedAt:new Date().toISOString(),
+    shop:state.shop, trader:state.trader, whatsapp:state.whatsapp,
+    address:state.address, autoReminder:ensureAutoSettings(), debts:state.debts};
+  download("gbesebook-backup-" + todayStr() + ".json", JSON.stringify(data,null,2), "application/json");
+  toast("Backup downloaded. Keep it safe.");
+});
+function csvCell(v){
+  v = String(v == null ? "" : v);
+  return '"' + v.replace(/"/g,'""') + '"';
+}
+$("downloadCsvBtn").addEventListener("click", function(){
+  var rows = [["Name","WhatsApp","Address","Item","Amount (NGN)","Paid (NGN)","Balance (NGN)","Date taken","Due date","Status","Note"]];
+  state.debts.forEach(function(d){
+    rows.push([d.name,d.phone||"",d.address||"",d.item||"",d.amount,paidOf(d),balanceOf(d),
+      d.dateTaken||"",d.due||"",statusOf(d),d.note||""]);
+  });
+  var csv = rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+  download("gbesebook-" + todayStr() + ".csv", "﻿" + csv, "text/csv;charset=utf-8");
+  toast("CSV downloaded — opens in Excel.");
+});
+$("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(String(reader.result));
+      var debts = Array.isArray(data) ? data : data.debts;
+      if(!Array.isArray(debts)) throw new Error("bad file");
+      debts.forEach(function(d){
+        if(!d || typeof d.name!=="string" || !(Number(d.amount)>=0)) throw new Error("bad record");
+        d.id = d.id || uid();
+        d.payments = Array.isArray(d.payments) ? d.payments : [];
+      });
+      askQuestion("Restore this backup?",
+        "This will replace your current book (" + state.debts.length + " records) with the backup (" + debts.length + " records).",
+        "Restore backup", function(){
+          var before = JSON.parse(JSON.stringify({
+            debts:state.debts, shop:state.shop, trader:state.trader,
+            whatsapp:state.whatsapp, address:state.address,
+            autoReminder:state.autoReminder || null}));
+          state.debts = debts;
+          if(typeof data.shop==="string" && data.shop) state.shop = data.shop;
+          if(typeof data.trader==="string" && data.trader) state.trader = data.trader;
+          if(typeof data.address==="string") state.address = data.address;
+          if(data.autoReminder && typeof data.autoReminder==="object"){
+            state.autoReminder = data.autoReminder;
+            ensureAutoSettings();
+          }
+          if(!save()){
+            state.debts = before.debts; state.shop = before.shop;
+            state.trader = before.trader; state.whatsapp = before.whatsapp;
+            state.address = before.address; state.autoReminder = before.autoReminder;
+            toast(storageFullMsg());
+            return;
+          }
+          applyNativeReminder();
+          render();
+          toast("Backup restored. Your book is back.");
+        });
+    }catch(err){
+      toast("That file is not a GbeseBook backup. Nothing changed.");
+    }
+  };
+  reader.readAsText(file);
+});
+function summaryText(){
+  var open = openDebts();
+  var total = open.reduce(function(s,d){ return s+balanceOf(d); },0);
+  var overdue = open.filter(function(d){ return d.due && d.due<todayStr(); });
+  var lines = [];
+  lines.push("*" + (state.shop || "My shop") + " — GbeseBook summary*");
+  lines.push(fmtDate(todayStr()));
+  lines.push("");
+  lines.push("Total owed to me: " + naira(total) + " (" + open.length + (open.length===1?" person":" people") + ")");
+  if(overdue.length){
+    lines.push("Overdue: " + naira(overdue.reduce(function(s,d){ return s+balanceOf(d); },0)) +
+      " (" + overdue.length + (overdue.length===1?" person":" people") + ")");
+  }
+  var top = open.slice().sort(function(a,b){ return balanceOf(b)-balanceOf(a); }).slice(0,10);
+  if(top.length){
+    lines.push("");
+    lines.push("Biggest balances:");
+    top.forEach(function(d){
+      lines.push("• " + d.name + " — " + naira(balanceOf(d)) + (d.due ? " (due " + fmtDate(d.due) + ")" : ""));
+    });
+  }
+  lines.push("");
+  lines.push("GbeseBook — no debt forgotten.");
+  return lines.join("\n");
+}
+$("shareSummaryBtn").addEventListener("click", function(){
+  window.open("https://wa.me/?text=" + encodeURIComponent(summaryText()), "_blank");
+});
+$("copySummaryBtn").addEventListener("click", function(){
+  var text = summaryText();
+  function done(){ toast("Summary copied. Paste it anywhere."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+
+/* ---------- danger zone ---------- */
+$("deleteSamplesBtn2").addEventListener("click", deleteSamples);
+$("startFreshBtn").addEventListener("click", function(){
+  askQuestion("Start fresh?",
+    "This clears every record in your book (" + state.debts.length + " records). Download a backup first if you need them. This cannot be undone.",
+    "Clear everything", function(){
+      state.debts = [];
+      queue = null; updateQueueBar();
+      save(); render(); goto("home");
+      toast("Fresh book for " + (state.shop || "your shop") + ". Tap + to add your first debt.");
+    });
+});
+
+/* ---------- download the app / PWA ---------- */
+/* The Android app is a direct APK download (GbeseBook.apk beside this file).
+   Hide the download prompts when GbeseBook is already running as the
+   installed app (APK WebView or installed PWA) — no need to download again. */
+(function(){
+  var inApp = false;
+  try{
+    inApp = /;\s*wv\)/.test(navigator.userAgent || "") ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      navigator.standalone === true;
+  }catch(e){}
+  if(inApp){
+    var prompts = document.querySelectorAll(".js-download-prompt");
+    for(var i=0;i<prompts.length;i++) prompts[i].style.display = "none";
+  }
+  /* Stop Chrome's own add-to-home-screen prompt competing with the
+     direct app download. */
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
+  /* Service worker for installability/offline shell when hosted with
+     sw.js beside this file. Guarded: the standalone file works without it. */
+  try{
+    if("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol) && window.fetch){
+      window.fetch("sw.js", {method:"HEAD"}).then(function(res){
+        if(res && res.ok) return navigator.serviceWorker.register("sw.js");
+      }).catch(function(){});
+    }
+  }catch(e){}
+})();
+
+/* ---------- init ---------- */
+load();
+if(currentAccount()){
+  enterApp();
+} else {
+  showAuth(store.accounts.length && !legacyData ? "login" : "register");
+}
+})();
+</script>
+</body>
+</html>
