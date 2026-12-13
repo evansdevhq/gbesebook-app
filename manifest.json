@@ -1,0 +1,15 @@
+{
+  "name": "GbeseBook — No Debt Forgotten",
+  "short_name": "GbeseBook",
+  "description": "Free credit book for Nigerian traders: record who owes you, track part payments, send WhatsApp reminders.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a7a42",
+  "theme_color": "#0a7a42",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
